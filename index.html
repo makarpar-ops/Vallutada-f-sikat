@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Vallutada füüsikat v6.2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --px-border: #0b0d17; --px-gold: #f59e0b; }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'VT323', monospace;
+            font-size: 19px;
+            color: #f1f5f9;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            image-rendering: pixelated;
+            transition: background 0.4s ease;
+        }
+        .px-title { font-family: 'Press Start 2P', 'Silkscreen', monospace; line-height: 1.35; }
+        .px-ui { font-family: 'Silkscreen', 'VT323', monospace; }
+        .px-panel {
+            background: #1a1f2e;
+            border: 4px solid #0b0d17;
+            box-shadow: inset -4px -4px 0 #0f131f, inset 4px 4px 0 #2f3852, 6px 6px 0 rgba(0,0,0,0.55);
+        }
+        .px-panel-light {
+            background: #232a3d;
+            border: 4px solid #0b0d17;
+            box-shadow: inset -3px -3px 0 #151a27, inset 3px 3px 0 #3d4868;
+        }
+        .px-btn {
+            font-family: 'Silkscreen', monospace;
+            border: 3px solid #0b0d17;
+            box-shadow: inset -3px -3px 0 rgba(0,0,0,0.35), inset 3px 3px 0 rgba(255,255,255,0.22), 3px 3px 0 #0b0d17;
+            transition: transform 0.06s steps(2), filter 0.1s;
+            cursor: pointer;
+        }
+        .px-btn:hover:not(:disabled) {
+            filter: brightness(1.1);
+            transform: translate(-1px, -1px);
+            box-shadow: inset -3px -3px 0 rgba(0,0,0,0.35), inset 3px 3px 0 rgba(255,255,255,0.25), 4px 4px 0 #0b0d17;
+        }
+        .px-btn:active:not(:disabled) {
+            transform: translate(2px, 2px);
+            box-shadow: inset -2px -2px 0 rgba(0,0,0,0.4), 1px 1px 0 #0b0d17;
+        }
+        .px-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .px-mc-selected {
+            background: #78350f !important;
+            border-color: #facc15 !important;
+            box-shadow: 0 0 0 2px #facc15, inset 3px 3px 0 rgba(255,255,255,0.2), 3px 3px 0 #0b0d17 !important;
+            color: #fef08a !important;
+        }
+        .px-input {
+            background: #0f131f;
+            border: 3px solid #475569;
+            color: #f8fafc;
+            font-family: 'VT323', monospace;
+            font-size: 22px;
+            box-shadow: inset 3px 3px 0 #07090f;
+        }
+        .px-input:focus { outline: none; border-color: #f59e0b; }
+
+        body.floor-1 {
+            background-color: #142818;
+            background-image:
+                radial-gradient(circle at 20% 20%, rgba(163, 230, 53, 0.14) 0%, transparent 40%),
+                repeating-linear-gradient(90deg, rgba(10,25,12,0.5) 0 6px, transparent 6px 48px),
+                linear-gradient(180deg, #1b3820 0%, #0f2012 100%);
+        }
+        body.floor-2 {
+            background-color: #181c24;
+            background-image:
+                radial-gradient(circle at 50% 15%, rgba(251, 146, 60, 0.14) 0%, transparent 42%),
+                repeating-linear-gradient(0deg, #0d1016 0 4px, transparent 4px 28px),
+                repeating-linear-gradient(90deg, #0d1016 0 4px, transparent 4px 56px);
+        }
+        body.floor-3 {
+            background-color: #0e1a29;
+            background-image:
+                radial-gradient(circle at 25% 25%, rgba(56, 189, 248, 0.22) 0%, transparent 38%),
+                radial-gradient(circle at 75% 70%, rgba(16, 185, 129, 0.15) 0%, transparent 38%),
+                linear-gradient(rgba(56,189,248,0.08) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(56,189,248,0.08) 2px, transparent 2px);
+            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+        }
+        body.floor-4 {
+            background-color: #141f14;
+            background-image:
+                radial-gradient(circle at 30% 60%, rgba(132, 204, 22, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 75% 25%, rgba(16, 185, 129, 0.14) 0%, transparent 40%),
+                repeating-linear-gradient(45deg, rgba(0,0,0,0.22) 0 10px, transparent 10px 26px);
+        }
+        body.floor-5 {
+            background-color: #0c0d10;
+            background-image:
+                radial-gradient(circle at 50% 40%, rgba(34, 211, 238, 0.16) 0%, transparent 46%),
+                radial-gradient(circle at 50% 40%, rgba(250, 204, 21, 0.08) 0%, transparent 25%),
+                repeating-linear-gradient(-45deg, rgba(250,204,21,0.04) 0 16px, rgba(0,0,0,0.3) 16px 32px);
+        }
+
+        .arena-wrap { position: relative; overflow: hidden; }
+        .arena-scenery { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+        svg.px-sprite, canvas.px-sprite { shape-rendering: crispEdges; image-rendering: pixelated; }
+
+        .map-node { transition: transform 0.1s steps(2); background-color: #1e293b; }
+        .map-node.available { cursor: pointer; animation: pxPulse 1.5s steps(2) infinite; }
+        .map-node.available:hover { transform: translate(-50%, -50%) scale(1.14); z-index: 25; }
+        .map-node.locked { opacity: 0.45; filter: grayscale(0.75); cursor: not-allowed; }
+        .map-node.visited { opacity: 0.6; filter: saturate(0.35); }
+        @keyframes pxPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.9), 3px 3px 0 #0b0d17; }
+            50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0), 3px 3px 0 #0b0d17; }
+        }
+
+        @keyframes pxIdle { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+        .anim-idle { animation: pxIdle 1.6s steps(2) infinite; }
+        .anim-idle-enemy { animation: pxIdle 1.3s steps(2) infinite; }
+        @keyframes lungeRight { 0% { transform: translateX(0); } 35% { transform: translateX(48px) scale(1.06); } 100% { transform: translateX(0); } }
+        @keyframes lungeLeft { 0% { transform: translateX(0); } 35% { transform: translateX(-48px) scale(1.06); } 100% { transform: translateX(0); } }
+        .anim-lunge-right { animation: lungeRight 0.36s ease-out; }
+        .anim-lunge-left { animation: lungeLeft 0.36s ease-out; }
+        @keyframes hitFlash {
+            0% { filter: brightness(1); transform: translateX(0); }
+            20% { filter: brightness(5) saturate(0); transform: translateX(10px); }
+            50% { filter: brightness(3) saturate(0); transform: translateX(-6px); }
+            100% { filter: brightness(1); transform: translateX(0); }
+        }
+        .anim-hit-flash { animation: hitFlash 0.36s steps(3); }
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-7px, 4px); }
+            40% { transform: translate(7px, -4px); }
+            60% { transform: translate(-5px, -3px); }
+            80% { transform: translate(5px, 3px); }
+        }
+        .anim-shake { animation: screenShake 0.32s steps(4); }
+        @keyframes floatDmg {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            70% { opacity: 1; transform: translate(-50%, -44px) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -62px) scale(1.05); }
+        }
+        .float-dmg {
+            position: absolute; pointer-events: none; z-index: 200;
+            font-family: 'Press Start 2P', monospace;
+            text-shadow: 3px 3px 0 #0b0d17, -2px -2px 0 #0b0d17, 2px -2px 0 #0b0d17, -2px 2px 0 #0b0d17;
+            animation: floatDmg 1.1s steps(10) forwards;
+        }
+    </style>
+</head>
+<body class="floor-1 flex flex-col min-h-screen">
+
+    <div id="popup-layer" class="fixed inset-0 pointer-events-none z-[200]"></div>
+
+    <!-- SCREEN 1: START -->
+    <div id="screen-start" class="min-h-screen w-full flex items-center justify-center p-4">
+        <div class="px-panel w-full max-w-2xl p-6 sm:p-10 text-center">
+            <div class="flex justify-center items-end gap-3 sm:gap-6 mb-5">
+                <div class="w-28 h-28 sm:w-32 sm:h-32 anim-idle" id="start-hero-w"></div>
+                <div class="w-32 h-32 sm:w-36 sm:h-36 anim-idle-enemy" id="start-hero-m"></div>
+                <div class="w-28 h-28 sm:w-32 sm:h-32 anim-idle" id="start-hero-r"></div>
+            </div>
+            <div class="inline-block bg-amber-500 text-slate-950 px-3 py-1 text-xs px-ui font-bold uppercase mb-3 border-2 border-slate-950">
+                Retro Pixel-Art RPG • v6.2
+            </div>
+            <h1 class="px-title text-2xl sm:text-3xl text-amber-400 mb-3 drop-shadow-[3px_3px_0_#0b0d17]">
+                VALLUTADA FÜÜSIKAT
+            </h1>
+            <p class="text-xl text-slate-200 max-w-md mx-auto mb-7 leading-snug">
+                Mets, Vangla, Labor, Soo ja Reaktor. Terita mõistust ning valluta füüsika jõul kõik viis korrust!
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-3">
+                <button id="btn-start-new" class="px-btn bg-amber-500 text-slate-950 px-7 py-3 text-sm sm:text-base w-full sm:w-auto">⚔️ Uus teekond</button>
+                <button id="btn-start-continue" class="px-btn bg-slate-700 text-amber-200 px-6 py-3 text-sm sm:text-base w-full sm:w-auto" disabled>▶️ Jätka teekonda</button>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2.5 mt-7 pt-5 border-t-4 border-slate-950">
+                <button id="btn-open-rules" class="px-btn bg-sky-700 text-white px-4 py-2 text-xs">📖 Reeglid</button>
+                <button id="btn-open-lb-start" class="px-btn bg-slate-600 text-slate-100 px-4 py-2 text-xs">🏆 Edetabel</button>
+                <button id="btn-open-teacher" class="px-btn bg-slate-600 text-slate-100 px-4 py-2 text-xs">📊 Õpetaja paneel</button>
+                <button id="btn-mute-start" class="px-btn bg-slate-600 text-slate-100 px-4 py-2 text-xs">🔊 Heli</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: SETUP -->
+    <div id="screen-setup" class="hidden min-h-screen w-full flex items-center justify-center p-3 sm:p-6">
+        <div class="px-panel w-full max-w-4xl p-5 sm:p-7 flex flex-col gap-5">
+            <div class="flex items-center justify-between border-b-4 border-slate-950 pb-3">
+                <div>
+                    <div class="px-ui text-xs text-amber-400" id="setup-step-indicator">SAMM 1 / 2</div>
+                    <h2 class="px-title text-base sm:text-xl text-white mt-1" id="setup-step-title">KANGELASE LOOMINE</h2>
+                </div>
+                <button id="btn-setup-back" class="px-btn bg-slate-600 text-white px-3 py-1.5 text-xs">← Tagasi</button>
+            </div>
+            <div id="setup-step-1" class="flex flex-col gap-5">
+                <div>
+                    <label for="setup-nickname" class="block px-ui text-xs text-amber-300 mb-1.5">1. KANGELASE NIMI</label>
+                    <input id="setup-nickname" type="text" maxlength="20" placeholder="nt Katse" class="px-input w-full sm:w-96 px-3.5 py-2">
+                </div>
+                <div>
+                    <div class="px-ui text-xs text-amber-300 mb-2">2. VALI KANGELANE</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5" id="class-cards"></div>
+                </div>
+                <div class="flex justify-end pt-3 border-t-4 border-slate-950">
+                    <button id="btn-setup-next" class="px-btn bg-amber-500 text-slate-950 px-7 py-3 text-sm w-full sm:w-auto">Edasi: Seaded →</button>
+                </div>
+            </div>
+            <div id="setup-step-2" class="hidden flex flex-col gap-5">
+                <div>
+                    <div class="px-ui text-xs text-amber-300 mb-1.5">3. MÄNGUREŽIIM</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="mode-cards"></div>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="px-ui text-xs text-amber-300">4. VALI VALDKONNAD</span>
+                        <div class="flex gap-2 text-base">
+                            <button type="button" id="btn-topics-all" class="text-amber-400 hover:underline cursor-pointer">Vali kõik</button>
+                            <span class="text-slate-500">|</span>
+                            <button type="button" id="btn-topics-none" class="text-slate-400 hover:underline cursor-pointer">Tühjenda</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="topic-checkboxes"></div>
+                    <div id="class-topic-warning" class="hidden mt-2.5 bg-amber-950/70 border-2 border-amber-500 px-3.5 py-2 text-base text-amber-200"></div>
+                    <div id="topic-error" class="hidden mt-2 text-base text-rose-400 font-bold">Vali vähemalt üks valdkond!</div>
+                </div>
+                <div>
+                    <div class="px-ui text-xs text-amber-300 mb-2">5. RASKUSTASE</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="difficulty-cards"></div>
+                </div>
+                <div class="flex flex-col sm:flex-row justify-between gap-3 pt-3 border-t-4 border-slate-950">
+                    <button id="btn-setup-prev" class="px-btn bg-slate-600 text-white px-5 py-2.5 text-xs">← Tagasi klassi juurde</button>
+                    <button id="btn-begin-run" class="px-btn bg-amber-500 text-slate-950 px-7 py-3 text-sm w-full sm:w-auto">Alusta teekonda →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: MAIN GAME -->
+    <div id="screen-game" class="hidden min-h-screen w-full flex flex-col">
+        <header class="px-panel sticky top-0 z-30 border-x-0 border-t-0 px-3 py-2 sm:px-5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div id="hud-hero-mini" class="w-12 h-12 bg-slate-950 border-2 border-amber-500 p-0.5 flex items-center justify-center"></div>
+                    <div class="leading-tight">
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-ui text-xs text-amber-400" id="hud-name"></span>
+                            <span id="hud-mode-badge" class="text-[10px] px-ui px-1.5 py-0.5 border border-slate-950"></span>
+                        </div>
+                        <div class="text-base text-slate-200">
+                            <span id="hud-class-name"></span> • LVL <b id="hud-lvl" class="text-amber-300">1</b> • DMG <b id="hud-dmg" class="text-orange-300">30</b>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-col w-28 sm:w-36">
+                    <div class="flex justify-between text-sm leading-none mb-0.5"><span class="text-rose-400">❤️ HP</span><span id="hud-hp-text">125/125</span></div>
+                    <div class="w-full h-3.5 bg-slate-950 border-2 border-slate-600"><div id="hud-hp-bar" class="h-full bg-rose-600 transition-all duration-300" style="width:100%"></div></div>
+                </div>
+                <div class="hidden md:flex flex-col w-28">
+                    <div class="flex justify-between text-sm leading-none mb-0.5 text-amber-300"><span>✨ XP</span><span id="hud-xp-text">0/100</span></div>
+                    <div class="w-full h-3 bg-slate-950 border-2 border-slate-600"><div id="hud-xp-bar" class="h-full bg-amber-500 transition-all duration-300" style="width:0%"></div></div>
+                </div>
+            </div>
+            <div id="hud-relics" class="flex items-center gap-1.5 flex-wrap"></div>
+            <div class="flex items-center gap-1.5">
+                <span class="px-ui text-xs bg-amber-950 text-amber-300 border-2 border-amber-500 px-2.5 py-1">KORRUS <span id="hud-floor">1</span>/5</span>
+                <button id="btn-mute-game" class="px-btn bg-slate-600 text-white px-2.5 py-1 text-xs">🔊</button>
+                <button id="btn-exit-menu" class="px-btn bg-slate-600 text-white px-2.5 py-1 text-xs">Avaleht</button>
+            </div>
+        </header>
+        <main class="flex-1 w-full max-w-6xl mx-auto p-2.5 sm:p-4 flex flex-col lg:flex-row gap-4 items-start justify-center">
+            <section id="map-board" class="px-panel w-full lg:flex-1 overflow-hidden flex flex-col max-h-[82vh] relative">
+                <div class="px-4 py-2.5 border-b-4 border-slate-950 bg-black/55 flex items-center justify-between z-20">
+                    <div>
+                        <h2 class="px-ui text-sm sm:text-base text-amber-400" id="map-floor-title">Korrus 1 — Mets</h2>
+                        <p class="text-base text-slate-300">Raskustase: <b id="map-diff-label" class="text-amber-200"></b> • Vihjeid: <b id="map-hints-label" class="text-sky-300"></b></p>
+                    </div>
+                    <div class="text-base bg-slate-950 border-2 border-slate-600 px-2.5 py-0.5">✅ <span id="hud-right-cnt">0</span> | ❌ <span id="hud-wrong-cnt">0</span></div>
+                </div>
+                <div id="map-scroll" class="relative flex-1 overflow-y-auto px-3 py-5 min-h-[450px]">
+                    <div id="map-inner" class="relative mx-auto w-full max-w-[560px]" style="height: 580px;">
+                        <svg id="map-lines" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
+                        <div id="map-nodes" class="relative z-10 w-full h-full"></div>
+                    </div>
+                </div>
+            </section>
+            <aside class="w-full lg:w-72 flex flex-col gap-3 shrink-0">
+                <div class="px-panel p-4 text-lg">
+                    <h3 class="px-ui text-xs text-amber-400 mb-2">🗺️ KAARDI LEGEND</h3>
+                    <ul class="space-y-1 text-slate-200">
+                        <li>⚔️ <b>Lahing</b> — Tavaline vastane</li>
+                        <li>💀 <b>Eliit</b> — Tugevam vastane + aare</li>
+                        <li>⛺ <b>Ravitseja</b> — Elude taastamine</li>
+                        <li>💎 <b>Aare</b> — Vali 1 kolmest reliikviast</li>
+                        <li>👹 <b>Boss</b> — Mitmeosaline katsumus</li>
+                    </ul>
+                </div>
+                <div class="px-panel p-4 text-lg">
+                    <h3 class="px-ui text-xs text-amber-400 mb-1">KANGELASE ERIVÕIME</h3>
+                    <p id="sidebar-class-perk" class="text-slate-200 leading-snug"></p>
+                    <div class="mt-3 pt-2 border-t-2 border-slate-700">
+                        <div class="text-base text-slate-400 mb-1">Aktiivsed valdkonnad:</div>
+                        <div id="sidebar-topics" class="flex flex-wrap gap-1"></div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- MODAL: RULES -->
+    <div id="modal-rules" class="hidden fixed inset-0 z-[92] bg-black/88 flex items-center justify-center p-3">
+        <div class="px-panel w-full max-w-2xl p-5 sm:p-6 flex flex-col gap-3 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b-4 border-slate-950 pb-2">
+                <h2 class="px-title text-sm sm:text-base text-amber-400">📖 MÄNGU REEGLID</h2>
+                <button id="btn-close-rules" class="px-btn bg-slate-600 text-white px-2.5 py-1 text-xs">✕</button>
+            </div>
+            <div class="space-y-3 text-lg text-slate-200 leading-snug">
+                <div class="px-panel-light p-3">
+                    <div class="px-ui text-xs text-amber-300 mb-1">🎯 EESMÄRK</div>
+                    Läbi 5 ohtlikku korrust (<b>Mets → Vangla → Hullu teadlase labor → Soo → Reaktor</b>) ja alista iga korruse mitmeosaline Boss, vastates 8.–9. klassi füüsikaküsimustele.
+                </div>
+                <div class="px-panel-light p-3">
+                    <div class="px-ui text-xs text-amber-300 mb-1">⚔️ LAHINGUD JA KAHJU</div>
+                    • Koletise pea kohal olev märk (nt <b class="text-rose-400">⚔️ 36</b>) näitab, kui palju kahju saad vale vastuse korral.<br>
+                    • <b>Lihtne:</b> Valikvastused (kinnitamiseks 2× klikk või „Ründa!“).<br>
+                    • <b>Keskmine & Raske:</b> Vabatekst. Arvutusülesannetes kirjuta ka <b>ühik</b> (kasuta sümboliriba: <code>Ω, °, °C, Δ, μ, λ, ρ, ²</code>).<br>
+                    • Tavalahingutes on jaotus <b>25% teisendamine, 50% arvutus, 25% teooria</b>. Bossi etapid on arvutusülesanded!
+                </div>
+                <div class="px-panel-light p-3">
+                    <div class="px-ui text-xs text-amber-300 mb-1">💡 VIHJED JA HARDCORE</div>
+                    • Vihjete limiit korruse kohta: <b>Lihtne = ∞</b>, <b>Keskmine = 3</b>, <b>Raske = 1</b>.<br>
+                    • <b>Hardcore režiimis</b> annab iga vihje küsimine <b>-15 HP</b> kahju ja Ravitseja taastab vähem elusid — aga lõppskoor korrutatakse <b>1,5× (150%)</b> ja nime kõrvale tuleb märgis <span class="bg-rose-700 px-1.5 py-0.5 text-xs px-ui">[HC]</span>!
+                </div>
+                <div class="px-panel-light p-3">
+                    <div class="px-ui text-xs text-amber-300 mb-1">✨ LEVEL UP JA RELIIKVIAD</div>
+                    Iga uue tasemega (LVL 1–7) areneb sinu kangelane visuaalselt võimsamaks! Aarderuumist ja Eliit-vastastelt saad valida ainult sinu valitud teemadega seotud reliikviaid.
+                </div>
+            </div>
+            <div class="flex justify-end pt-2"><button id="btn-rules-ok" class="px-btn bg-amber-500 text-slate-950 px-5 py-2 text-xs">Selge, mängima!</button></div>
+        </div>
+    </div>
+
+    <!-- MODAL: COMBAT -->
+    <div id="modal-battle" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-2 sm:p-4">
+        <div id="battle-card" class="px-panel w-full max-w-2xl p-4 sm:p-5 flex flex-col gap-3 max-h-[95vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-2 border-b-4 border-slate-950 pb-2">
+                <div>
+                    <h2 id="battle-title" class="px-ui text-sm sm:text-base text-amber-400"></h2>
+                    <p id="battle-subtitle" class="text-lg text-slate-300 leading-none mt-0.5"></p>
+                </div>
+                <span id="battle-badge" class="px-ui text-xs px-2 py-1 bg-slate-950 text-amber-300 border-2 border-amber-500 shrink-0"></span>
+            </div>
+
+            <div id="boss-scenario-box" class="hidden bg-rose-950/60 border-2 border-rose-500 p-2.5 text-base text-slate-100">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <b class="px-ui text-xs text-rose-300" id="boss-scenario-title"></b>
+                    <div id="boss-stage-pips" class="flex gap-1.5"></div>
+                </div>
+                <p id="boss-scenario-desc" class="text-slate-200 leading-snug"></p>
+                <div id="boss-found-data" class="hidden mt-2 pt-2 border-t-2 border-rose-500/40">
+                    <div class="px-ui text-[10px] text-emerald-300 mb-1">📋 LEITUD ANDMED:</div>
+                    <div id="boss-found-list" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+
+            <div id="battle-arena" class="arena-wrap border-4 border-slate-950 px-3 sm:px-6 py-4 flex items-end justify-between gap-2 min-h-[210px] sm:min-h-[245px]">
+                <div id="battle-scenery" class="arena-scenery"></div>
+
+                <div class="flex flex-col items-center w-32 sm:w-40 shrink-0 z-10">
+                    <div id="battle-hero-sprite" class="w-28 h-28 sm:w-36 sm:h-36 anim-idle flex items-end justify-center"></div>
+                    <span class="px-ui text-[10px] sm:text-xs text-amber-300 mt-1 text-center bg-black/60 px-1.5" id="battle-hero-name"></span>
+                    <div class="w-full h-3 bg-slate-950 border-2 border-slate-500 mt-0.5"><div id="battle-hero-hp" class="h-full bg-rose-600 transition-all duration-300"></div></div>
+                    <span class="text-sm text-slate-100 bg-black/55 px-1" id="battle-hero-hp-txt"></span>
+                </div>
+
+                <div class="flex flex-col items-center self-center text-center z-10">
+                    <span class="px-title text-lg sm:text-2xl text-amber-400 drop-shadow-[2px_2px_0_#000]">VS</span>
+                    <span id="battle-bonus-tag" class="hidden mt-1.5 px-ui text-[9px] px-2 py-0.5 bg-emerald-700 border-2 border-slate-950 text-emerald-100">1,5× DMG</span>
+                </div>
+
+                <div class="flex flex-col items-center w-32 sm:w-40 shrink-0 z-10">
+                    <!-- SLAY THE SPIRE STYLE DAMAGE INTENT -->
+                    <div id="battle-enemy-intent" class="mb-1 px-2 py-0.5 bg-slate-950/90 border-2 border-rose-500 text-rose-300 px-ui text-[11px] sm:text-xs flex items-center gap-1 shadow-[2px_2px_0_#000]" title="Kahju, mida vastane teeb vale vastuse korral">
+                        <span>⚔️</span><span id="battle-enemy-intent-val">0</span>
+                    </div>
+                    <div id="battle-enemy-sprite" class="w-28 h-28 sm:w-36 sm:h-36 anim-idle-enemy flex items-end justify-center"></div>
+                    <span class="px-ui text-[10px] sm:text-xs text-slate-100 mt-1 text-center leading-tight bg-black/60 px-1.5" id="battle-enemy-name"></span>
+                    <div class="w-full h-3 bg-slate-950 border-2 border-slate-500 mt-0.5"><div id="battle-enemy-hp" class="h-full bg-amber-500 transition-all duration-300"></div></div>
+                    <span class="text-sm text-slate-100 bg-black/55 px-1" id="battle-enemy-hp-txt"></span>
+                </div>
+            </div>
+
+            <div class="px-panel-light p-3.5">
+                <p id="battle-question" class="text-xl sm:text-2xl text-white leading-snug"></p>
+                <div id="battle-hint" class="hidden mt-2 text-lg text-sky-200 bg-sky-950/70 border-2 border-sky-500 px-2.5 py-1"></div>
+            </div>
+
+            <div id="battle-mc-wrap" class="hidden flex flex-col gap-2.5">
+                <div id="battle-mc-area" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="mc-confirm-hint" class="text-base text-amber-300">Vali vastus (kinnitamiseks kliki 2× või vajuta „Ründa!“).</span>
+                    <button type="button" id="btn-mc-confirm" class="px-btn bg-amber-500 text-slate-950 px-5 py-2 text-xs" disabled>⚔️ Ründa!</button>
+                </div>
+            </div>
+
+            <div id="battle-text-area" class="hidden flex flex-col gap-2">
+                <form id="battle-text-form" class="flex flex-col sm:flex-row gap-2">
+                    <input id="battle-input" type="text" autocomplete="off" placeholder="Kirjuta vastus..." class="px-input flex-1 px-3.5 py-2">
+                    <button type="submit" id="btn-submit-text" class="px-btn bg-amber-500 text-slate-950 px-5 py-2 text-sm whitespace-nowrap">⚔️ Ründa!</button>
+                </form>
+                <div id="calc-toolbar" class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-base text-slate-300">Sümbolid:</span>
+                        <button type="button" class="sym-btn px-btn bg-slate-600 text-white px-2.5 py-0.5 text-xs" data-sym="Ω">Ω</button>
+                        <button type="button" class="sym-btn px-btn bg-slate-600 text-white px-2.5 py-0.5 text-xs" data-sym="°">°</button>
+                        <button type="button" class="sym-btn px-btn bg-slate-600 text-white px-2.5 py-0.5 text-xs" data-sym="°C">°C</button>
+                        <button type="button" class="sym-btn px-btn bg-slate-600 text-white px-2.5 py-0.5 text-xs" data-sym="Δ">Δ</button>
+                        <button type="button" class="sym-btn px-btn bg-slate-600 text-white px-2.5 py-0.5 text-xs" data-sym="μ">μ</button>
+                        <button type="button" class="sym-btn px-btn bg-slate-600 text-white px-2.5 py-0.5 text-xs" data-sym="λ">λ</button>
+                        <button type="button" class="sym-btn px-btn bg-slate-600 text-white px-2.5 py-0.5 text-xs" data-sym="ρ">ρ</button>
+                        <button type="button" class="sym-btn px-btn bg-slate-600 text-white px-2.5 py-0.5 text-xs" data-sym="²">²</button>
+                        <button type="button" class="sym-btn px-btn bg-slate-600 text-white px-2.5 py-0.5 text-xs" data-sym="³">³</button>
+                        <button type="button" class="sym-btn px-btn bg-slate-600 text-white px-2.5 py-0.5 text-xs" data-sym="/">/</button>
+                    </div>
+                    <span class="text-base text-amber-300">* Ühik on kohustuslik!</span>
+                </div>
+            </div>
+
+            <div id="battle-feedback" class="hidden p-3 border-2 border-slate-950 text-lg">
+                <div id="fb-title" class="font-bold"></div>
+                <div id="fb-exp" class="opacity-95"></div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+                <button type="button" id="btn-hint" class="px-btn bg-slate-600 text-white px-3 py-1.5 text-xs">💡 Vihje</button>
+                <button type="button" id="btn-battle-next" class="hidden px-btn bg-amber-500 text-slate-950 px-5 py-2 text-xs">Jätka →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: LEVEL UP -->
+    <div id="modal-levelup" class="hidden fixed inset-0 z-[75] bg-black/88 flex items-center justify-center p-4">
+        <div class="px-panel w-full max-w-md p-5 sm:p-6 text-center">
+            <div class="px-ui text-xs text-amber-400 mb-1">✨ TASE TÕUSIS! ✨</div>
+            <h3 class="px-title text-base sm:text-xl text-white mb-4">LVL <span id="lu-old-lvl"></span> → <span id="lu-new-lvl" class="text-amber-400"></span></h3>
+            <div class="px-panel-light p-3 mb-3 flex items-center justify-center gap-4">
+                <div class="flex flex-col items-center opacity-85">
+                    <div id="lu-old-sprite" class="w-28 h-28"></div>
+                    <span class="px-ui text-[10px] text-slate-400 mt-1" id="lu-old-label">VANA</span>
+                </div>
+                <span class="px-title text-xl text-amber-400">➔</span>
+                <div class="flex flex-col items-center">
+                    <div id="lu-new-sprite" class="w-28 h-28 anim-idle"></div>
+                    <span class="px-ui text-[10px] text-amber-300 mt-1" id="lu-new-label">UUS</span>
+                </div>
+            </div>
+            <p class="text-lg text-emerald-300 mb-3">+10 Max HP ja +8 DMG automaatselt! Vali lisaboonus:</p>
+            <div class="flex flex-col gap-2">
+                <button id="lu-hp" class="px-btn bg-rose-800 text-white p-2.5 text-left text-xs">❤️ +20 Max HP (ja ravi +20)</button>
+                <button id="lu-dmg" class="px-btn bg-amber-700 text-white p-2.5 text-left text-xs">⚔️ +10 DMG</button>
+                <button id="lu-perk" class="px-btn bg-sky-800 text-white p-2.5 text-left text-xs">
+                    <div id="lu-perk-title"></div>
+                    <div class="font-sans text-[11px] opacity-90 mt-0.5" id="lu-perk-desc"></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: TREASURE -->
+    <div id="modal-treasure" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3">
+        <div class="px-panel w-full max-w-2xl p-5 sm:p-6 text-center flex flex-col gap-4">
+            <div>
+                <div class="text-4xl anim-idle">💎</div>
+                <h2 class="px-title text-base sm:text-xl text-amber-400 mt-1">VALI ÜKS RELIIKVIA</h2>
+                <p class="text-lg text-slate-300 mt-1">Püsiv eelis kogu ülejäänud teekonnaks (filtreeritud sinu teemade järgi).</p>
+            </div>
+            <div id="tr-choices" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: REST -->
+    <div id="modal-rest" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3">
+        <div class="px-panel w-full max-w-lg p-5 flex flex-col gap-4">
+            <div class="flex items-center gap-3 border-b-4 border-slate-950 pb-3">
+                <span class="text-3xl">⛺</span>
+                <div>
+                    <h2 class="px-ui text-base text-emerald-400">RAVITSEJA LÕKE</h2>
+                    <p id="rest-subtitle" class="text-lg text-slate-300 leading-none"></p>
+                </div>
+            </div>
+            <div id="rest-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button id="btn-rest-safe" class="px-btn bg-emerald-800 text-white p-4 text-left">
+                    <div class="text-xs" id="rest-safe-title">🔥 Puhka</div>
+                    <p class="font-sans text-xs opacity-90 mt-1" id="rest-safe-desc"></p>
+                </button>
+                <button id="btn-rest-quiz" class="px-btn bg-sky-800 text-white p-4 text-left">
+                    <div class="text-xs">🧪 Valemite proov</div>
+                    <p class="font-sans text-xs opacity-90 mt-1" id="rest-quiz-desc"></p>
+                </button>
+            </div>
+            <div id="rest-quiz-area" class="hidden flex flex-col gap-3">
+                <div class="flex justify-between text-lg text-emerald-300">
+                    <span id="rest-step">Valem 1/3</span>
+                    <span id="rest-healed">Taastatud: +0 HP</span>
+                </div>
+                <div class="px-panel-light p-4 text-center text-2xl text-white" id="rest-q"></div>
+                <div class="grid grid-cols-2 gap-2" id="rest-opts"></div>
+                <p id="rest-fb" class="hidden text-lg text-center"></p>
+                <div class="flex justify-end"><button id="btn-rest-done" class="hidden px-btn bg-amber-500 text-slate-950 px-4 py-1.5 text-xs">Tagasi kaardile</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: FLOOR CLEAR & CONFIRM FINISH -->
+    <div id="modal-floor-clear" class="hidden fixed inset-0 z-[65] bg-black/88 flex items-center justify-center p-4">
+        <div class="px-panel w-full max-w-md p-6 text-center">
+            <div class="text-5xl mb-2">👑</div>
+            <h2 class="px-title text-base sm:text-xl text-amber-400 mb-2">KORRUS <span id="fc-num"></span> VALLUTATUD</h2>
+            <p class="text-xl text-slate-200 mb-5">Kas laskud sügavamale järgmisele korrusele?</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-3">
+                <button id="btn-fc-finish" class="px-btn bg-slate-600 text-white px-5 py-2.5 text-xs">🏁 Lõpeta teekond</button>
+                <button id="btn-fc-next" class="px-btn bg-amber-500 text-slate-950 px-6 py-2.5 text-xs">⬇️ Järgmine korrus</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-confirm-finish" class="hidden fixed inset-0 z-[98] bg-black/90 flex items-center justify-center p-4">
+        <div class="px-panel w-full max-w-sm p-6 text-center">
+            <div class="text-4xl mb-2">⚠️</div>
+            <h3 class="px-ui text-sm text-amber-400 mb-2">Kas oled kindel, et soovid mängu lõpetada?</h3>
+            <p class="text-lg text-slate-300 mb-5">Praegune tulemus salvestatakse edetabelisse ja teekond lõpeb.</p>
+            <div class="flex justify-center gap-3">
+                <button id="btn-cf-cancel" class="px-btn bg-slate-600 text-white px-5 py-2 text-xs">Tühista</button>
+                <button id="btn-cf-yes" class="px-btn bg-rose-700 text-white px-5 py-2 text-xs">Jah, lõpeta</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SUMMARY -->
+    <div id="modal-summary" class="hidden fixed inset-0 z-[80] bg-black/90 flex items-center justify-center p-3">
+        <div class="px-panel w-full max-w-lg p-5 sm:p-6 flex flex-col gap-4 max-h-[92vh] overflow-y-auto">
+            <div class="text-center">
+                <div id="sum-icon" class="text-5xl mb-1"></div>
+                <h2 id="sum-title" class="px-title text-base sm:text-lg text-amber-400"></h2>
+                <p id="sum-sub" class="text-lg text-slate-300 mt-1"></p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                <div class="px-panel-light p-2"><div class="text-base text-slate-400">Korrus</div><div class="text-2xl text-amber-300" id="sum-floor"></div></div>
+                <div class="px-panel-light p-2"><div class="text-base text-slate-400">Õigeid</div><div class="text-2xl text-emerald-400" id="sum-right"></div></div>
+                <div class="px-panel-light p-2"><div class="text-base text-slate-400">Valesid</div><div class="text-2xl text-rose-400" id="sum-wrong"></div></div>
+                <div class="px-panel-light p-2"><div class="text-base text-slate-400">Skoor</div><div class="text-2xl text-white" id="sum-score"></div></div>
+            </div>
+            <div class="bg-amber-950/60 border-2 border-amber-500 p-3.5 text-lg">
+                <div class="px-ui text-xs text-amber-300 mb-1">📚 KORDA NEID ALAMTEEMASID:</div>
+                <div id="sum-reco-list" class="text-slate-100 space-y-1"></div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2.5">
+                <button id="btn-sum-lb" class="px-btn bg-slate-600 text-white px-4 py-2 text-xs">🏆 Edetabel</button>
+                <button id="btn-sum-menu" class="px-btn bg-slate-600 text-white px-4 py-2 text-xs">Avaleht</button>
+                <button id="btn-sum-new" class="px-btn bg-amber-500 text-slate-950 px-5 py-2 text-xs">⚔️ Uus teekond</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: LEADERBOARD -->
+    <div id="modal-lb" class="hidden fixed inset-0 z-[90] bg-black/88 flex items-center justify-center p-3">
+        <div class="px-panel w-full max-w-2xl p-5 flex flex-col gap-3 max-h-[90vh]">
+            <div class="flex justify-between items-center border-b-4 border-slate-950 pb-2">
+                <div>
+                    <h2 class="px-title text-base text-amber-400">🏆 EDETABEL</h2>
+                    <p class="text-base text-slate-300">Raskustaseme kaupa. Hardcore = +50% skoor ja <span class="text-rose-400 font-bold">[HC]</span> märgis.</p>
+                </div>
+                <button id="btn-close-lb" class="px-btn bg-slate-600 text-white px-2.5 py-1 text-xs">✕</button>
+            </div>
+            <div class="flex gap-2">
+                <button id="lb-tab-easy" class="px-btn bg-amber-500 text-slate-950 px-4 py-1.5 text-xs">Lihtne</button>
+                <button id="lb-tab-medium" class="px-btn bg-slate-600 text-white px-4 py-1.5 text-xs">Keskmine</button>
+                <button id="lb-tab-hard" class="px-btn bg-slate-600 text-white px-4 py-1.5 text-xs">Raske</button>
+            </div>
+            <div class="overflow-x-auto overflow-y-auto max-h-[58vh] border-2 border-slate-600 bg-slate-950">
+                <table class="w-full text-left text-lg">
+                    <thead class="bg-slate-800 text-amber-300 sticky top-0">
+                        <tr><th class="px-2.5 py-1.5">#</th><th class="px-2.5 py-1.5">Nimi</th><th class="px-2.5 py-1.5">Kangelane</th><th class="px-2.5 py-1.5 text-center">Korrus</th><th class="px-2.5 py-1.5 text-center">Skoor</th></tr>
+                    </thead>
+                    <tbody id="lb-tbody" class="divide-y divide-slate-800 text-slate-200"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: TEACHER AUTH (NO PASSWORD HINT SHOWN!) -->
+    <div id="modal-teacher-auth" class="hidden fixed inset-0 z-[95] bg-black/90 flex items-center justify-center p-4">
+        <div class="px-panel w-full max-w-sm p-5 text-center">
+            <h3 class="px-ui text-sm text-amber-400 mb-3">📊 ÕPETAJA PANEEL</h3>
+            <p class="text-base text-slate-300 mb-3">Sisesta õpetaja parool:</p>
+            <input id="teacher-pw-input" type="password" placeholder="Parool" class="px-input w-full px-3 py-2 text-center mb-2">
+            <p id="teacher-pw-err" class="hidden text-base text-rose-400 mb-2">Vale parool!</p>
+            <div class="flex justify-center gap-2 mt-2">
+                <button id="btn-teacher-cancel" class="px-btn bg-slate-600 text-white px-4 py-1.5 text-xs">Tühista</button>
+                <button id="btn-teacher-login" class="px-btn bg-amber-500 text-slate-950 px-5 py-1.5 text-xs">Sisene</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-teacher" class="hidden fixed inset-0 z-[95] bg-black/90 flex items-center justify-center p-3">
+        <div class="px-panel w-full max-w-3xl p-5 flex flex-col gap-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b-4 border-slate-950 pb-2">
+                <div>
+                    <h2 class="px-title text-base text-amber-400">📊 ÕPETAJA PANEEL</h2>
+                    <p class="text-base text-slate-300">Klassi statistika ja küsimuste analüüs</p>
+                </div>
+                <button id="btn-close-teacher" class="px-btn bg-slate-600 text-white px-2.5 py-1 text-xs">✕</button>
+            </div>
+            <div class="flex gap-2">
+                <button id="td-tab-overview" class="px-btn bg-amber-500 text-slate-950 px-4 py-1.5 text-xs">Üldvaade</button>
+                <button id="td-tab-items" class="px-btn bg-slate-600 text-white px-4 py-1.5 text-xs">Küsimuste kaupa (TOP 10)</button>
+            </div>
+            <div id="td-panel-overview" class="flex flex-col gap-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                    <div class="px-panel-light p-3"><div class="text-base text-slate-400">Mänge kokku</div><div class="text-2xl" id="td-total-games">0</div></div>
+                    <div class="px-panel-light p-3"><div class="text-base text-slate-400">Keskm. korrus</div><div class="text-2xl text-amber-300" id="td-avg-floor">0</div></div>
+                    <div class="px-panel-light p-3"><div class="text-base text-slate-400">Pop. kangelane</div><div class="text-lg text-emerald-300" id="td-pop-class">-</div></div>
+                    <div class="px-panel-light p-3"><div class="text-base text-slate-400">Pop. režiim</div><div class="text-lg text-rose-300" id="td-pop-mode">-</div></div>
+                </div>
+                <div class="px-panel-light p-4">
+                    <h3 class="px-ui text-xs text-amber-300 mb-3">VIGADE OSAKAAL TEEMADE KAUPA</h3>
+                    <div id="td-topic-bars" class="space-y-2.5 text-lg"></div>
+                </div>
+            </div>
+            <div id="td-panel-items" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div><h3 class="px-ui text-xs text-rose-400 mb-2">🔴 TOP 10 RASKEIMAT</h3><div id="td-top-hard" class="space-y-2 text-base"></div></div>
+                <div><h3 class="px-ui text-xs text-emerald-400 mb-2">🟢 TOP 10 EDUKAIMAT</h3><div id="td-top-easy" class="space-y-2 text-base"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    /* =====================================================================
+       STORAGE
+    ===================================================================== */
+    const LS_RUN = 'vf_v62_run', LS_LB = 'vf_v62_lb', LS_STATS = 'vf_v62_stats', LS_ITEMS = 'vf_v62_items';
+    const GOOGLE_SCRIPT_URL = https://script.google.com/macros/s/AKfycbxebi-6c70dsf1cz63n2u384-K6czAivRqpuUW6RiYW3f7d7lRVmzCfa8YI5aLLs613/exec;
+
+    async function syncFromCloud() {
+        if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes('SIIA_SINU')) return;
+        try {
+            const res = await fetch(`${GOOGLE_SCRIPT_URL}?type=all`);
+            const data = await res.json();
+            if (data.lb && data.lb.length) localStorage.setItem(LS_LB, JSON.stringify(data.lb));
+            if (data.stats && data.stats.length) {
+                const parsedStats = data.stats.map(s => ({
+                    ...s,
+                    topicStats: typeof s.topicStats === 'string' ? JSON.parse(s.topicStats || '{}') : (s.topicStats || {})
+                }));
+                localStorage.setItem(LS_STATS, JSON.stringify(parsedStats));
+            }
+            if (data.items && data.items.length) {
+                const itemMap = {};
+                data.items.forEach(it => {
+                    itemMap[it.id] = {
+                        ...it,
+                        right: Number(it.right) || 0,
+                        wrong: Number(it.wrong) || 0,
+                        wrongs: typeof it.wrongs === 'string' ? JSON.parse(it.wrongs || '{}') : (it.wrongs || {})
+                    };
+                });
+                localStorage.setItem(LS_ITEMS, JSON.stringify(itemMap));
+            }
+        } catch (e) { console.warn('Pilvega sünkroonimine ebaõnnestus:', e); }
+    }
+
+    function sendToCloud(action, data) {
+        if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes('SIIA_SINU')) return;
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, data })
+        }).catch(e => console.warn('Saatmine ebaõnnestus:', e));
+    }
+
+    function recordItemAttempt(qId, qText, subtopic, topic, isCorrect, wrongVal) {
+        const w = String(wrongVal || '(tühi)').slice(0, 40);
+        try {
+            const map = JSON.parse(localStorage.getItem(LS_ITEMS) || '{}');
+            if (!map[qId]) map[qId] = { id: qId, q: qText, sub: subtopic, topic, right: 0, wrong: 0, wrongs: {} };
+            if (isCorrect) map[qId].right++;
+            else { map[qId].wrong++; map[qId].wrongs[w] = (map[qId].wrongs[w] || 0) + 1; }
+            localStorage.setItem(LS_ITEMS, JSON.stringify(map));
+        } catch (e) {}
+        sendToCloud('saveItem', { id: qId, q: qText, sub: subtopic, topic, isCorrect, wrongVal: w });
+    }
+
+    function saveCompletedRun(r, score, wonAll) {
+        const lbEntry = {
+            nickname: r.nickname, cls: r.classId, clsName: CLASSES[r.classId].name,
+            mode: r.mode, diff: r.difficulty, floor: r.maxFloorReached,
+            wonAll: !!wonAll, score, ts: Date.now()
+        };
+        const stEntry = { cls: r.classId, mode: r.mode, diff: r.difficulty, floor: r.maxFloorReached, topicStats: r.topicStats, ts: Date.now() };
+        try {
+            const lb = JSON.parse(localStorage.getItem(LS_LB) || '[]'); lb.push(lbEntry); localStorage.setItem(LS_LB, JSON.stringify(lb));
+            const st = JSON.parse(localStorage.getItem(LS_STATS) || '[]'); st.push(stEntry); localStorage.setItem(LS_STATS, JSON.stringify(st));
+        } catch (e) {}
+        sendToCloud('saveRun', { lb: lbEntry, st: stEntry });
+    }
+
+    /* =====================================================================
+       8-BIT WEB AUDIO
+    ===================================================================== */
+    const Sound = {
+        ctx: null, muted: false,
+        ensure() { if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); } if (this.ctx?.state==='suspended') this.ctx.resume(); },
+        beep(f, d, type='square', v=0.045, delay=0) {
+            if (this.muted) return; this.ensure(); if (!this.ctx) return;
+            const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+            o.type = type; o.frequency.setValueAtTime(f, this.ctx.currentTime+delay);
+            g.gain.setValueAtTime(v, this.ctx.currentTime+delay);
+            g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime+delay+d);
+            o.connect(g); g.connect(this.ctx.destination);
+            o.start(this.ctx.currentTime+delay); o.stop(this.ctx.currentTime+delay+d);
+        },
+        click() { this.beep(520, 0.04, 'square', 0.03); },
+        hit() { this.beep(180, 0.08, 'square', 0.05, 0); this.beep(360, 0.09, 'triangle', 0.05, 0.04); },
+        crit() { this.beep(392, 0.05, 'square', 0.06, 0); this.beep(587, 0.05, 'square', 0.06, 0.04); this.beep(784, 0.16, 'square', 0.06, 0.09); },
+        wrong() { this.beep(140, 0.14, 'sawtooth', 0.06, 0); this.beep(98, 0.22, 'sawtooth', 0.06, 0.1); },
+        heal() { this.beep(523, 0.1, 'square', 0.04, 0); this.beep(659, 0.1, 'square', 0.04, 0.08); this.beep(784, 0.16, 'square', 0.04, 0.16); },
+        lvlup() { [440,554,659,880].forEach((f,i)=>this.beep(f,0.12,'square',0.05,i*0.08)); },
+        bossWin() { [330,440,523,659,880].forEach((f,i)=>this.beep(f,0.2,'square',0.06,i*0.09)); }
+    };
+
+    /* =====================================================================
+       72x72 PIXEL-ART ENGINE (ALL HEROES LVL 1-7, ALL MONSTERS & BOSSES)
+    ===================================================================== */
+    function createPxPainter(size = 72) {
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        const px = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+        const box = (x, y, w, h, col, out = '#0b0d17') => { if (out) px(x-1, y-1, w+2, h+2, out); px(x, y, w, h, col); };
+        const oval = (cx, cy, rx, ry, col) => {
+            ctx.fillStyle = col;
+            for (let dy = -ry; dy <= ry; dy++) {
+                const span = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / (ry * ry + 0.001))));
+                ctx.fillRect(Math.round(cx - span), Math.round(cy + dy), span * 2, 1);
+            }
+        };
+        const toImg = (cls = 'px-sprite w-full h-full') => `<img src="${c.toDataURL()}" class="${cls}" style="image-rendering:pixelated;" alt="sprite"/>`;
+        return { ctx, px, box, oval, toImg, size };
+    }
+
+    function getHeroSvg(classId, lvl = 1) {
+        const L = Math.max(1, Math.min(7, lvl));
+        const p = createPxPainter(72);
+        const { px, box, oval } = p;
+        const O = '#0b0d17';
+        oval(36, 66, 20, 4, 'rgba(0,0,0,0.52)');
+
+        if (classId === 'warrior') {
+            const skin = '#f2c79d', skinSh = '#d9a473';
+            const beard = L >= 6 ? '#f59e0b' : (L >= 4 ? '#c2410c' : '#a14a16');
+            const beardHi = L >= 6 ? '#fde047' : '#d97706';
+            const armor = L >= 5 ? '#1e293b' : (L >= 4 ? '#475569' : '#78350f');
+            const armorHi = L >= 5 ? '#334155' : (L >= 4 ? '#64748b' : '#9a4a18');
+            const trim = L >= 3 ? '#facc15' : '#b45309';
+
+            if (L >= 7) { oval(36, 38, 28, 28, 'rgba(250,204,21,0.18)'); }
+            if (L >= 2) {
+                box(17, 29, 34, 28, L >= 5 ? '#0f172a' : (L >= 3 ? '#7f1d1d' : '#991b1b'), O);
+                px(19, 31, 30, 24, L >= 5 ? '#1e293b' : '#b91c1c');
+                if (L >= 6) px(17, 53, 34, 4, '#facc15');
+            }
+            box(25, 52, 9, 13, '#451a03', O); box(37, 52, 9, 13, '#451a03', O);
+            px(26, 53, 7, 5, armor); px(38, 53, 7, 5, armor);
+            px(25, 62, 10, 4, '#2b1203'); px(37, 62, 10, 4, '#2b1203');
+            px(26, 62, 8, 1, trim); px(38, 62, 8, 1, trim);
+            box(22, 30, 27, 23, armor, O); px(24, 31, 10, 20, armorHi);
+            px(22, 46, 27, 5, '#3b1d0a'); box(32, 45, 7, 7, trim, O); px(34, 47, 3, 3, '#fef08a');
+            if (L >= 4) { px(24, 33, 23, 2, '#94a3b8'); px(24, 38, 23, 2, '#94a3b8'); }
+            box(16, 29, 9, 9, L >= 5 ? '#334155' : (L >= 3 ? '#94a3b8' : '#7c3f1c'), O);
+            box(46, 29, 9, 9, L >= 5 ? '#334155' : (L >= 3 ? '#94a3b8' : '#7c3f1c'), O);
+            if (L >= 4) {
+                px(14, 26, 3, 4, '#e2e8f0'); px(18, 25, 3, 4, '#e2e8f0');
+                px(51, 25, 3, 4, '#e2e8f0'); px(55, 26, 3, 4, '#e2e8f0');
+            }
+            box(48, 35, 7, 13, skinSh, O); px(49, 36, 5, 7, armor);
+            box(52, 18, 4, 34, '#6b3a19', O); px(53, 19, 1, 32, '#8c5228');
+            const axeCol = L >= 6 ? '#38bdf8' : (L >= 4 ? '#cbd5e1' : '#94a3b8');
+            box(55, 14, L >= 4 ? 12 : 8, L >= 4 ? 14 : 10, axeCol, O);
+            if (L >= 6) { box(55, 12, 12, 3, '#facc15', O); px(56, 15, 3, 12, '#e0f2fe'); }
+            box(25, 13, 21, 17, skin, O); px(41, 14, 4, 15, skinSh);
+            px(29, 20, 3, 3, L >= 7 ? '#38bdf8' : '#1e293b'); px(38, 20, 3, 3, L >= 7 ? '#38bdf8' : '#1e293b');
+            box(25, 24, 21, 10, beard, O); px(27, 25, 17, 4, beardHi); px(29, 29, 13, 6, beard);
+            if (L >= 3) { px(33, 32, 5, 4, '#facc15'); }
+            box(23, 8, 25, 9, L >= 5 ? '#1e293b' : '#64748b', O);
+            px(23, 14, 25, 3, trim);
+            if (L >= 7) { box(29, 3, 14, 6, '#facc15', O); px(34, 4, 4, 4, '#ef4444'); }
+            box(16, 6, 8, 5, '#fef3c7', O); box(13, 3, 5, 5, '#fef9c3', O);
+            box(47, 6, 8, 5, '#fef3c7', O); box(53, 3, 5, 5, '#fef9c3', O);
+            oval(18, 44, 11, 11, O); oval(18, 44, 9, 9, L >= 5 ? '#1e3a8a' : '#7c2d12');
+            oval(18, 44, 7, 7, L >= 5 ? '#2563eb' : '#b45309');
+            px(16, 35, 4, 18, '#94a3b8'); px(9, 42, 18, 4, '#94a3b8'); oval(18, 44, 4, 4, trim);
+            return p.toImg();
+        }
+
+        if (classId === 'mage') {
+            const skin = '#b8764a', skinSh = '#8f5530';
+            const robe = L >= 5 ? '#0f172a' : (L >= 4 ? '#1e1b4b' : '#1e3a8a');
+            const robeHi = L >= 5 ? '#1e293b' : (L >= 4 ? '#312e81' : '#2563eb');
+            const robeTrim = '#facc15';
+            const turban = L >= 5 ? '#1e293b' : (L >= 3 ? '#f8fafc' : '#e2e8f0');
+
+            if (L >= 7) { oval(36, 36, 28, 28, 'rgba(56,189,248,0.22)'); }
+            else if (L >= 4) { oval(36, 48, 22, 10, 'rgba(56,189,248,0.2)'); }
+            oval(36, 56, 18, 9, O); oval(36, 56, 16, 7, robe); px(24, 54, 24, 3, robeHi); px(26, 60, 20, 2, robeTrim);
+            box(25, 58, 7, 4, skinSh, O); box(40, 58, 7, 4, skinSh, O);
+            box(23, 30, 26, 23, robe, O); px(25, 31, 12, 20, robeHi); px(34, 30, 4, 23, robeTrim);
+            if (L >= 3) { box(19, 29, 34, 8, L >= 6 ? '#0f766e' : '#0284c7', O); px(21, 30, 30, 3, '#38bdf8'); }
+            if (L >= 4) { px(18, 26, 3, 4, '#facc15'); px(51, 26, 3, 4, '#facc15'); }
+            box(21, 39, 7, 7, skin, O); box(45, 39, 7, 7, skin, O);
+            box(52, 14, 4, 50, L >= 6 ? '#facc15' : '#78350f', O);
+            oval(54, 13, L >= 6 ? 8 : 6, L >= 6 ? 8 : 6, 'rgba(56,189,248,0.35)');
+            oval(54, 13, 5, 5, L >= 6 ? '#f43f5e' : '#0284c7');
+            oval(54, 13, 3, 3, '#e0f2fe');
+            if (L >= 6) { oval(54, 13, 10, 10, 'rgba(250,204,21,0.28)'); }
+            box(26, 15, 20, 16, skin, O); px(41, 16, 4, 14, skinSh);
+            px(30, 22, 3, 2, L >= 7 ? '#38bdf8' : '#1e293b'); px(39, 22, 3, 2, L >= 7 ? '#38bdf8' : '#1e293b');
+            box(26, 26, 20, 15, '#e2e8f0', O); px(28, 27, 16, 12, '#f8fafc');
+            px(30, 39, 12, 6, '#e2e8f0'); px(33, 45, 6, 4, '#cbd5e1');
+            oval(36, 12, 14, 8, O); oval(36, 12, 12, 6, turban);
+            if (L >= 2) { box(34, 10, 5, 6, robeTrim, O); px(35, 11, 3, 4, L >= 5 ? '#f43f5e' : '#10b981'); }
+            if (L >= 2) { box(35, 3, 3, 7, L >= 4 ? '#facc15' : '#38bdf8', O); }
+            if (L >= 7) { px(26, 5, 20, 2, '#facc15'); }
+            return p.toImg();
+        }
+
+        // Kvant-Kütt (Robin Hood -> Armored Shadow Crossbowman)
+        const skin = '#e0ac69', skinSh = '#c28b4d';
+        const tunic = L >= 5 ? '#0f172a' : (L >= 4 ? '#064e3b' : '#15803d');
+        const tunicHi = L >= 5 ? '#1e293b' : (L >= 4 ? '#047857' : '#22c55e');
+        const leather = L >= 5 ? '#334155' : '#78350f', leatherHi = '#9a4a18';
+        const gold = '#facc15';
+
+        if (L >= 7) { oval(36, 38, 28, 28, 'rgba(56,189,248,0.2)'); }
+        box(20, 28, 28, 27, L >= 5 ? '#020617' : '#14532d', O); px(22, 30, 24, 23, tunic);
+        box(26, 51, 8, 14, '#3b1d0a', O); box(38, 51, 8, 14, '#3b1d0a', O);
+        px(26, 61, 9, 4, '#271204'); px(38, 61, 9, 4, '#271204');
+        box(24, 29, 24, 23, tunic, O); px(26, 30, 10, 20, tunicHi);
+        for (let i = 0; i < 16; i++) px(25 + i, 30 + i, 3, 2, leather);
+        px(24, 46, 24, 4, leather); box(33, 45, 6, 6, gold, O);
+        if (L >= 2) { box(19, 29, 6, 7, leather, O); box(47, 29, 6, 7, leather, O); }
+        if (L >= 4) {
+            px(17, 26, 3, 4, '#cbd5e1'); px(20, 25, 3, 4, '#cbd5e1');
+            px(49, 25, 3, 4, '#cbd5e1'); px(52, 26, 3, 4, '#cbd5e1');
+        }
+        box(18, 18, 6, 14, leather, O); px(19, 14, 2, 5, '#e2e8f0'); px(21, 13, 2, 6, gold);
+        box(26, 15, 19, 15, skin, O); px(41, 16, 3, 13, skinSh);
+        px(30, 21, 3, 3, L >= 6 ? '#38bdf8' : '#1e293b'); px(38, 21, 3, 3, L >= 6 ? '#38bdf8' : '#1e293b');
+        box(22, 10, 27, 8, tunic, O); px(24, 11, 20, 4, tunicHi); box(20, 15, 29, 3, leather, O);
+        box(45, 4, 4, 9, L >= 3 ? '#facc15' : '#dc2626', O);
+        if (L >= 3) { box(48, 2, 3, 6, '#38bdf8', O); }
+        box(19, 33, 6, 11, tunic, O); box(47, 33, 6, 11, tunic, O);
+        px(20, 41, 5, 3, skin); px(48, 41, 5, 3, skin);
+
+        if (L >= 5) {
+            // AMM (Crossbow)
+            box(46, 30, 18, 5, '#334155', O);
+            box(52, 20, 4, 25, '#94a3b8', O);
+            px(49, 22, 1, 21, '#38bdf8');
+            px(44, 31, 22, 3, L >= 6 ? '#38bdf8' : '#e2e8f0');
+            if (L >= 6) { box(62, 29, 5, 7, '#38bdf8', O); }
+        } else {
+            // VIBU (Bow)
+            box(52, 16, 4, 34, leather, O);
+            px(53, 17, 2, 32, L >= 3 ? '#cbd5e1' : leatherHi);
+            px(49, 19, 1, 28, L >= 3 ? '#7dd3fc' : '#e2e8f0');
+            px(42, 32, 19, 2, '#92400e');
+            px(59, 30, 4, 6, '#cbd5e1');
+        }
+        return p.toImg();
+    }
+
+    function getFloorMonsterSvg(floor) {
+        const p = createPxPainter(72);
+        const { px, box, oval } = p;
+        const O = '#0b0d17';
+        oval(36, 65, 22, 4, 'rgba(0,0,0,0.6)');
+
+        if (floor === 1) {
+            // Sünge Metsa-Koll / Libahundi stiilis metsavaim
+            box(18, 22, 36, 32, '#1e2918', O);
+            px(20, 24, 32, 20, '#2e441e');
+            box(14, 8, 8, 16, '#451a03', O); box(50, 8, 8, 16, '#451a03', O);
+            px(12, 4, 6, 8, '#78350f'); px(54, 4, 6, 8, '#78350f');
+            px(24, 30, 8, 6, '#ef4444'); px(40, 30, 8, 6, '#ef4444');
+            px(26, 31, 3, 3, '#fde047'); px(42, 31, 3, 3, '#fde047');
+            box(24, 42, 24, 8, '#0b0d17', O);
+            px(26, 42, 3, 4, '#f8fafc'); px(34, 42, 3, 5, '#f8fafc'); px(42, 42, 3, 4, '#f8fafc');
+            box(18, 54, 12, 11, '#3b1d0a', O); box(42, 54, 12, 11, '#3b1d0a', O);
+        } else if (floor === 2) {
+            // Keskaegne Raudrüüs Surnud Rüütel
+            box(20, 12, 32, 22, '#cbd5e1', O);
+            box(20, 26, 32, 6, '#0b0d17', O);
+            px(26, 20, 6, 4, '#ef4444'); px(40, 20, 6, 4, '#ef4444');
+            box(18, 34, 36, 20, '#334155', O); px(20, 36, 32, 12, '#475569');
+            box(54, 14, 5, 40, '#94a3b8', O); box(50, 38, 13, 4, '#f59e0b', O);
+            box(10, 32, 12, 24, '#1e293b', O); px(12, 34, 8, 20, '#475569');
+            box(22, 54, 10, 11, '#1e293b', O); box(40, 54, 10, 11, '#1e293b', O);
+        } else if (floor === 3) {
+            // Elektri-Põrguline / Raudahelates Katseolend
+            oval(36, 34, 24, 24, 'rgba(56,189,248,0.2)');
+            box(18, 16, 36, 36, '#0c4a6e', O);
+            px(20, 18, 32, 26, '#0369a1');
+            box(14, 6, 6, 14, '#facc15', O); box(52, 6, 6, 14, '#facc15', O);
+            px(24, 26, 8, 6, '#fef08a'); px(40, 26, 8, 6, '#fef08a');
+            box(24, 40, 24, 6, '#0b0d17', O); px(27, 40, 18, 3, '#38bdf8');
+            box(20, 52, 10, 13, '#082f49', O); box(42, 52, 10, 13, '#082f49', O);
+        } else if (floor === 4) {
+            // Sünge Mülka-Peletis
+            box(14, 22, 44, 32, '#1a2e05', O); px(18, 24, 36, 22, '#365314');
+            box(16, 12, 10, 12, '#3f6212', O); box(46, 12, 10, 12, '#3f6212', O);
+            px(24, 30, 7, 5, '#facc15'); px(41, 30, 7, 5, '#facc15');
+            box(22, 42, 28, 7, '#0b0d17', O);
+            px(25, 42, 3, 4, '#d9f99d'); px(35, 42, 3, 5, '#d9f99d'); px(44, 42, 3, 4, '#d9f99d');
+            box(16, 54, 13, 11, '#142404', O); box(43, 54, 13, 11, '#142404', O);
+        } else {
+            // Soomustatud Kiirgus-Deemon
+            oval(36, 36, 24, 24, 'rgba(34,211,238,0.2)');
+            box(16, 14, 40, 38, '#164e63', O); px(18, 16, 36, 28, '#0891b2');
+            px(16, 40, 40, 6, '#facc15');
+            box(10, 6, 8, 14, '#0f172a', O); box(54, 6, 8, 14, '#0f172a', O);
+            px(23, 24, 8, 6, '#ef4444'); px(41, 24, 8, 6, '#ef4444');
+            px(25, 25, 3, 3, '#fde047'); px(43, 25, 3, 3, '#fde047');
+            box(18, 52, 12, 13, '#0f172a', O); box(42, 52, 12, 13, '#0f172a', O);
+        }
+        return p.toImg();
+    }
+
+    const BOSS_NAMES = {
+        1: 'Sammaldunud Hiid',
+        2: 'Raudkongi Warden',
+        3: 'Tesla-Monster',
+        4: 'Mülka-Hüdra',
+        5: 'Reaktori Titaan'
+    };
+
+    function getBossSvg(floor) {
+        const p = createPxPainter(72);
+        const { px, box, oval } = p;
+        const O = '#0b0d17';
+        oval(36, 66, 25, 4, 'rgba(0,0,0,0.68)');
+
+        if (floor === 1) {
+            box(14, 14, 44, 40, '#143318', O); px(16, 16, 40, 28, '#166534');
+            box(6, 4, 12, 18, '#451a03', O); box(54, 4, 12, 18, '#451a03', O);
+            box(22, 24, 9, 8, '#facc15', O); box(41, 24, 9, 8, '#facc15', O);
+            px(25, 26, 4, 4, '#ef4444'); px(44, 26, 4, 4, '#ef4444');
+            box(22, 40, 28, 8, '#0b0d17', O);
+            px(24, 40, 4, 5, '#f8fafc'); px(34, 40, 4, 6, '#f8fafc'); px(44, 40, 4, 5, '#f8fafc');
+            box(18, 54, 14, 12, '#3b1d0a', O); box(40, 54, 14, 12, '#3b1d0a', O);
+        } else if (floor === 2) {
+            box(14, 12, 44, 42, '#1e293b', O); px(16, 14, 40, 30, '#475569');
+            box(18, 22, 36, 8, '#0b0d17', O);
+            px(22, 24, 10, 4, '#ef4444'); px(40, 24, 10, 4, '#ef4444');
+            box(14, 42, 44, 6, '#f59e0b', O);
+            box(58, 10, 6, 44, '#94a3b8', O);
+            box(18, 54, 14, 12, '#0f172a', O); box(40, 54, 14, 12, '#0f172a', O);
+        } else if (floor === 3) {
+            oval(36, 34, 28, 28, 'rgba(56,189,248,0.22)');
+            box(14, 14, 44, 40, '#0c4a6e', O); px(16, 16, 40, 30, '#0284c7');
+            box(8, 4, 8, 18, '#facc15', O); box(56, 4, 8, 18, '#facc15', O);
+            box(22, 24, 9, 8, '#fef08a', O); box(41, 24, 9, 8, '#fef08a', O);
+            box(22, 40, 28, 7, '#0b0d17', O); px(25, 41, 22, 4, '#38bdf8');
+            box(18, 54, 14, 12, '#082f49', O); box(40, 54, 14, 12, '#082f49', O);
+        } else if (floor === 4) {
+            box(16, 20, 40, 34, '#1a2e05', O); px(18, 22, 36, 24, '#365314');
+            box(6, 10, 14, 16, '#4d7c0f', O); box(52, 10, 14, 16, '#4d7c0f', O);
+            px(10, 15, 5, 4, '#fde047'); px(57, 15, 5, 4, '#fde047');
+            px(24, 28, 8, 6, '#ef4444'); px(40, 28, 8, 6, '#ef4444');
+            box(18, 54, 14, 12, '#142404', O); box(40, 54, 14, 12, '#142404', O);
+        } else {
+            oval(36, 34, 30, 28, 'rgba(34,211,238,0.28)');
+            box(12, 12, 48, 42, '#0f172a', O); px(14, 14, 44, 34, '#0891b2');
+            px(12, 40, 48, 7, '#facc15');
+            box(20, 22, 10, 8, '#facc15', O); box(42, 22, 10, 8, '#facc15', O);
+            px(23, 24, 4, 4, '#ef4444'); px(45, 24, 4, 4, '#ef4444');
+            box(6, 6, 8, 16, '#facc15', O); box(58, 6, 8, 16, '#facc15', O);
+            box(16, 54, 15, 12, '#0e7490', O); box(41, 54, 15, 12, '#0e7490', O);
+        }
+        return p.toImg();
+    }
+
+    function getArenaScenerySvg(floor) {
+        if (floor === 1) return `<svg viewBox="0 0 400 180" preserveAspectRatio="none" class="w-full h-full"><rect width="400" height="125" fill="#1e3a20"/><rect y="125" width="400" height="55" fill="#2d4c22"/><rect x="20" y="30" width="22" height="95" fill="#4e342e"/><rect x="5" y="10" width="52" height="55" fill="#2e7d32"/><rect x="350" y="25" width="24" height="100" fill="#4e342e"/><rect x="330" y="5" width="60" height="58" fill="#1b5e20"/><polygon points="120,0 180,0 240,180 150,180" fill="rgba(250,204,21,0.12)"/></svg>`;
+        if (floor === 2) return `<svg viewBox="0 0 400 180" preserveAspectRatio="none" class="w-full h-full"><rect width="400" height="125" fill="#262b35"/><rect y="125" width="400" height="55" fill="#181b22"/>${[40,80,120,160,200,240,280,320,360].map(x=>`<rect x="${x}" y="0" width="6" height="125" fill="#0f1218"/>`).join('')}<rect x="0" y="50" width="400" height="6" fill="#0f1218"/><circle cx="60" cy="45" r="24" fill="rgba(251,146,60,0.25)"/><circle cx="340" cy="45" r="24" fill="rgba(251,146,60,0.25)"/></svg>`;
+        if (floor === 3) return `<svg viewBox="0 0 400 180" preserveAspectRatio="none" class="w-full h-full"><rect width="400" height="125" fill="#112238"/><rect y="125" width="400" height="55" fill="#0b1624"/><rect x="35" y="40" width="24" height="75" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/><rect x="40" y="65" width="14" height="45" fill="#10b981"/><rect x="340" y="40" width="24" height="75" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/><rect x="345" y="55" width="14" height="55" fill="#38bdf8"/><rect x="160" y="102" width="80" height="12" fill="#475569"/><polyline points="200,0 188,35 208,35 194,75" fill="none" stroke="#facc15" stroke-width="3" opacity="0.6"/></svg>`;
+        if (floor === 4) return `<svg viewBox="0 0 400 180" preserveAspectRatio="none" class="w-full h-full"><rect width="400" height="120" fill="#1f2e1e"/><rect y="120" width="400" height="60" fill="#2d4a22"/><ellipse cx="100" cy="145" rx="60" ry="12" fill="#4d7c0f" opacity="0.6"/><ellipse cx="300" cy="150" rx="70" ry="14" fill="#3f6212" opacity="0.6"/><rect x="30" y="45" width="14" height="75" fill="#3e2723"/><rect x="355" y="40" width="16" height="80" fill="#3e2723"/><rect x="0" y="95" width="400" height="35" fill="rgba(163,230,53,0.12)"/></svg>`;
+        return `<svg viewBox="0 0 400 180" preserveAspectRatio="none" class="w-full h-full"><rect width="400" height="125" fill="#12141a"/><rect y="125" width="400" height="55" fill="#090a0d"/><rect x="0" y="120" width="400" height="8" fill="#facc15"/><circle cx="200" cy="65" r="46" fill="rgba(34,211,238,0.22)"/><rect x="186" y="10" width="28" height="110" fill="#1e293b" stroke="#22d3ee" stroke-width="2"/><rect x="192" y="25" width="16" height="85" fill="#22d3ee" opacity="0.7"/></svg>`;
+    }
+
+    /* =====================================================================
+       DATA: TOPICS, CLASSES, MODES, DIFFS, RELICS
+    ===================================================================== */
+    const TOPICS = {
+        mehaanika: { name: 'Mehaanika', icon: '⚔️' },
+        elekter:   { name: 'Elekter',   icon: '⚡' },
+        soojus:    { name: 'Soojus',    icon: '🔥' },
+        optika:    { name: 'Optika',    icon: '🔮' },
+        magnetism: { name: 'Magnetism', icon: '🧲' },
+        tuuma:     { name: 'Tuumafüüsika', icon: '☢️' }
+    };
+    const TOPIC_KEYS = Object.keys(TOPICS);
+
+    const CLASSES = {
+        warrior: {
+            id: 'warrior', name: 'Rauast Paskal', hp: 125, dmg: 30, strong: ['mehaanika', 'soojus'],
+            desc: '„Rõhu all ei murdu.“ +8 HP pärast igat võitu. 1,5× DMG: Mehaanika & Soojus.',
+            perkTitle: '🛡️ Viikingi vastupidavus (+4 HP/võit)', perkDesc: 'Taastad iga võidu järel veelgi rohkem elusid.'
+        },
+        mage: {
+            id: 'mage', name: 'Oom-Võlur', hp: 75, dmg: 22, strong: ['elekter', 'magnetism'],
+            desc: '„Mediteerib takistuse kohal.“ +30% XP boonus. 1,5× DMG: Elekter & Magnetism.',
+            perkTitle: '📘 Sügav keskendumine (+10% XP)', perkDesc: 'Suurendab kogutavat kogemust veelgi.'
+        },
+        rogue: {
+            id: 'rogue', name: 'Kvant-Kütt', hp: 90, dmg: 28, strong: ['optika', 'tuuma'],
+            desc: '„Kunagi ei tea, kas tabab tavalise või topeltkahjuga.“ 25% Crit. 1,5× DMG: Optika & Tuumafüüsika.',
+            perkTitle: '🎯 Kvant-täpsus (+5% Crit)', perkDesc: 'Suurendab topeltkahju ja etapi vahelejätmise tõenäosust.'
+        }
+    };
+
+    const MODES = {
+        practice: { id: 'practice', name: 'Harjutusrežiim', desc: 'Tasakaalustatud teekond teadmiste lihvimiseks.', dmgMult: 0.58, scoreMult: 1.0 },
+        hardcore: { id: 'hardcore', name: 'Hardcore', desc: 'Halastamatu! Vihje teeb -15 HP. +50% skoori.', dmgMult: 1.0, scoreMult: 1.5 }
+    };
+
+    const DIFFS = {
+        easy:   { id: 'easy', name: 'Lihtne', desc: 'Valikvastused.', hintsPerFloor: Infinity },
+        medium: { id: 'medium', name: 'Keskmine', desc: 'Vabatekst ühikutega.', hintsPerFloor: 3 },
+        hard:   { id: 'hard', name: 'Raske', desc: 'Ranged arvutused.', hintsPerFloor: 1 }
+    };
+
+    const FLOOR_NAMES = { 1: 'Mets', 2: 'Vangla', 3: 'Hullu teadlase labor', 4: 'Soo', 5: 'Reaktor' };
+    const FLOOR_MONSTER_NAMES = {
+        1: ['Samblakoll', 'Metsa-Libahunt', 'Okka-Troll', 'Juure-Vaim'],
+        2: ['Vangla-Rüütel', 'Ahelate-Vaim', 'Valvur-Golem', 'Raud-Paharet'],
+        3: ['Elektritont', 'Katseklaasi-Deemon', 'Volt-Vampiir', 'Tesla-Vari'],
+        4: ['Soo-Koletis', 'Mülka-Kummitus', 'Udu-Peletis', 'Sammalt-Peletis'],
+        5: ['Kiirgus-Deemon', 'Uraani-Varjusõdur', 'Tuuma-Golem', 'Beeta-Banshee']
+    };
+
+    const RELICS = [
+        { id: 'sepa_haamer',    name: 'Sepa Haamer',     icon: '🔨', topics: ['mehaanika', 'soojus'], desc: '+15% DMG Mehaanika ja Soojuse vastastele.' },
+        { id: 'hooratas',       name: 'Hooratas',        icon: '⚙️', topics: ['mehaanika'],           desc: '+10 lisakahju Mehaanika ülesannetes.' },
+        { id: 'vaskmahis',      name: 'Vaskmähis',       icon: '🌀', topics: ['elekter', 'magnetism'], desc: '+8 DMG Elektri ja Magnetismi vastastele.' },
+        { id: 'aku_pank',       name: 'Akupank',         icon: '⚡', topics: ['elekter'],             desc: 'Õige Elektri vastus ravib +6 HP.' },
+        { id: 'prisma_amulett', name: 'Prisma Amulett',  icon: '🔷', topics: ['optika'],              desc: 'Optika eksimused teevad 40% vähem kahju.' },
+        { id: 'termo_ruu',      name: 'Termo-Rüü',       icon: '🧥', topics: ['soojus'],              desc: 'Iga õige Soojuse vastus ravib +8 HP.' },
+        { id: 'kompass',        name: 'Täppiskompass',   icon: '🧭', topics: ['magnetism'],           desc: '+10 lisakahju Magnetismi ülesannetes.' },
+        { id: 'pliikilp',       name: 'Pliikilp',        icon: '☢️', topics: ['tuuma'],               desc: 'Tuumafüüsika eksimused teevad 35% vähem kahju.' },
+        { id: 'faraday_kilp',   name: 'Faraday Kilp',    icon: '🛡️', topics: null,                    desc: 'Blokeerib esimese vale vastuse kahju.' },
+        { id: 'tappismoodik',   name: 'Täppismõõdik',    icon: '📏', topics: null,                    desc: '+20% XP kõikidest lahingutest.' },
+        { id: 'kvant_kull',     name: 'Kvant-Kull',      icon: '✨', topics: null,                    desc: '+6 lisakahju igale õigele vastusele.' },
+        { id: 'energia_tuum',   name: 'Energia-Tuum',    icon: '🔋', topics: null,                    desc: '+15 Max HP koheselt kaasa.' },
+        { id: 'elujogi',        name: 'Elujõe Amulett',  icon: '❤️', topics: null,                    desc: 'Taastab iga õige vastuse järel +3 HP.' }
+    ];
+
+    const LEVEL_XP = { 1: 100, 2: 150, 3: 210, 4: 280, 5: 360, 6: 450, 7: 550 };
+    const getNextXp = l => LEVEL_XP[l] || 650;
+
+    /* =====================================================================
+       120+ THEORY QUESTIONS (20 PER TOPIC!)
+    ===================================================================== */
+    const STATIC_Q = [
+        // MEHAANIKA (20)
+        { id:'m_t1', topic:'mehaanika', sub:'Ühikud', type:'text', q:'Mis on jõu SI-ühik?', mc:['Džaul','Vatt','Njuuton','Paskal'], mcC:2, a:['njuuton','n','newton'], h:'Tähis N.', e:'Jõu SI-ühik on njuuton (N).' },
+        { id:'m_t2', topic:'mehaanika', sub:'Energia', type:'text', q:'Mis on energia ja töö SI-ühik?', mc:['Džaul','Vatt','Njuuton','Paskal'], mcC:0, a:['džaul','j','joule'], h:'Tähis J.', e:'Energia ja töö SI-ühik on džaul (J).' },
+        { id:'m_t3', topic:'mehaanika', sub:'Rõhk', type:'text', q:'Mis on rõhu SI-ühik?', mc:['Paskal','Vatt','Džaul','Njuuton'], mcC:0, a:['paskal','pa'], h:'Tähis Pa.', e:'Rõhu SI-ühik on paskal (Pa).' },
+        { id:'m_t4', topic:'mehaanika', sub:'Energia', type:'text', q:'Kuidas nimetatakse keha liikumisest tingitud energiat?', mc:['Potentsiaalne energia','Kineetiline energia','Soojusenergia','Tuumaenergia'], mcC:1, a:['kineetiline energia','kineetiline'], h:'Sõltub massist ja kiirusest.', e:'Liikumisenergia on kineetiline energia.' },
+        { id:'m_t5', topic:'mehaanika', sub:'Ühikud', type:'text', q:'Mis on võimsuse SI-ühik?', mc:['Džaul','Vatt','Njuuton','Volt'], mcC:1, a:['vatt','w','watt'], h:'Tähis W.', e:'Võimsuse SI-ühik on vatt (W).' },
+        { id:'m_t6', topic:'mehaanika', sub:'Ühikud', type:'text', q:'Mis on kiiruse SI-ühik?', mc:['km/h','m/s','m/s²','N/kg'], mcC:1, a:['m/s'], h:'Meeter sekundis.', e:'Kiiruse SI-ühik on m/s.' },
+        { id:'m_t7', topic:'mehaanika', sub:'Seadmed', type:'text', q:'Mis seadmega mõõdetakse jõudu?', mc:['Baromeeter','Dünamomeeter','Spidomeeter','Manomeeter'], mcC:1, a:['dünamomeeter'], h:'Vedruga mõõteriist.', e:'Dünamomeeter mõõdab jõudu.' },
+        { id:'m_t8', topic:'mehaanika', sub:'Seadmed', type:'text', q:'Mis seadmega mõõdetakse õhurõhku?', mc:['Termomeeter','Baromeeter','Dünamomeeter','Hüdromeeter'], mcC:1, a:['baromeeter'], h:'Algab B-ga.', e:'Baromeeter mõõdab õhurõhku.' },
+        { id:'m_t9', topic:'mehaanika', sub:'Tihedus', type:'text', q:'Mis on aine tiheduse SI-ühik?', mc:['g/cm³','kg/m³','kg/l','N/m²'], mcC:1, a:['kg/m³','kg/m3'], h:'Mass ruumalaühiku kohta.', e:'Tiheduse SI-ühik on kg/m³.' },
+        { id:'m_t10', topic:'mehaanika', sub:'Jõud', type:'text', q:'Kuidas nimetatakse jõudu, mis takistab keha liikumist pinda mööda?', mc:['Raskusjõud','Hõõrdejõud','Elastsusjõud','Üleslükkejõud'], mcC:1, a:['hõõrdejõud'], h:'Tekib kokkupuutepindade vahel.', e:'See on hõõrdejõud.' },
+        { id:'m_t11', topic:'mehaanika', sub:'Liikumine', type:'text', q:'Mis on keha kiirenduse SI-ühik?', mc:['m/s','m/s²','s/m','kg·m'], mcC:1, a:['m/s²','m/s2'], h:'Kiiruse muutus sekundis.', e:'Kiirenduse SI-ühik on m/s².' },
+        { id:'m_t12', topic:'mehaanika', sub:'Jõud', type:'text', q:'Kuidas nimetatakse jõudu, mis tekib keha kuju muutumisel (nt vedru venitamisel)?', mc:['Elastsusjõud','Hõõrdejõud','Gravitatsioon','Archimedese jõud'], mcC:0, a:['elastsusjõud'], h:'Taastab esialgse kuju.', e:'See on elastsusjõud.' },
+        { id:'m_t13', topic:'mehaanika', sub:'Seadused', type:'text', q:'Kumb seadus ütleb, et igale mõjule on võrdne ja vastassuunaline vastumõju?', mc:['Newtoni I seadus','Newtoni II seadus','Newtoni III seadus','Ohmi seadus'], mcC:2, a:['newtoni iii seadus','iii seadus','3. seadus'], h:'Mõju ja vastumõju.', e:'Newtoni III seadus.' },
+        { id:'m_t14', topic:'mehaanika', sub:'Rõhk', type:'text', q:'Kelle seadus ütleb, et rõhk vedelikus ja gaasis kandub edasi igas suunas ühtemoodi?', mc:['Pascali seadus','Archimedese seadus','Newtoni seadus','Joule’i seadus'], mcC:0, a:['pascali seadus','pascal'], h:'Meie sõdalase nimi!', e:'Pascali seadus.' },
+        { id:'m_t15', topic:'mehaanika', sub:'Ujumine', type:'text', q:'Keha ujub vedeliku pinnal, kui keha tihedus on vedeliku tihedusest...?', mc:['suurem','väiksem','võrdne','alati null'], mcC:1, a:['väiksem','vaiksem'], h:'Puit ujub vee peal.', e:'Keha tihedus on väiksem.' },
+        { id:'m_t16', topic:'mehaanika', sub:'Lihtmehhanismid', type:'text', q:'Milline lihtmehhanism on kangi sarnane ja koosneb kettast, mille äärel on soon köie jaoks?', mc:['Kaldpind','Plokk','Kiil','Kruvi'], mcC:1, a:['plokk'], h:'Liikumatu või liikuv...', e:'See on plokk.' },
+        { id:'m_t17', topic:'mehaanika', sub:'Energia', type:'text', q:'Kuidas nimetatakse asukohast või kõrgusest tingitud energiat?', mc:['Kineetiline','Potentsiaalne','Soojusenergia','Keemiline'], mcC:1, a:['potentsiaalne','potentsiaalne energia'], h:'Tähis Ep.', e:'See on potentsiaalne energia.' },
+        { id:'m_t18', topic:'mehaanika', sub:'Ühikud', type:'text', q:'Mis on inertsuse mõõduks füüsikas?', mc:['Kiirus','Mass','Jõud','Ruumala'], mcC:1, a:['mass'], h:'Mõõdetakse kilogrammides.', e:'Inertsuse mõõt on mass.' },
+        { id:'m_t19', topic:'mehaanika', sub:'Rõhk', type:'text', q:'Kuidas muutub tahke keha rõhk alusele, kui toetuspinda suurendada?', mc:['Suureneb','Väheneb','Ei muutu','Kaob'], mcC:1, a:['väheneb','vaheneb'], h:'p = F / S.', e:'Rõhk väheneb.' },
+        { id:'m_t20', topic:'mehaanika', sub:'Võnkumine', type:'text', q:'Mis on võnkesageduse SI-ühik?', mc:['Sekund','Herts','Meeter','Džaul'], mcC:1, a:['herts','hz'], h:'Tähis Hz.', e:'Sageduse SI-ühik on herts (Hz).' },
+
+        // ELEKTER (20)
+        { id:'e_t1', topic:'elekter', sub:'Ühikud', type:'text', q:'Mis on elektritakistuse SI-ühik?', mc:['Vatt','Oom','Amper','Volt'], mcC:1, a:['oom','ohm','ω'], h:'Tähis Ω.', e:'Takistuse SI-ühik on oom (Ω).' },
+        { id:'e_t2', topic:'elekter', sub:'Seadmed', type:'text', q:'Mis seadmega mõõdetakse voolutugevust?', mc:['Voltmeeter','Ampermeeter','Termomeeter','Dünamomeeter'], mcC:1, a:['ampermeeter'], h:'Algab A-ga.', e:'Ampermeeter mõõdab voolutugevust.' },
+        { id:'e_t3', topic:'elekter', sub:'Seadmed', type:'text', q:'Mis seadmega mõõdetakse elektripinget?', mc:['Voltmeeter','Ampermeeter','Oommeeter','Baromeeter'], mcC:0, a:['voltmeeter'], h:'Ühendatakse rööbiti.', e:'Voltmeeter mõõdab pinget.' },
+        { id:'e_t4', topic:'elekter', sub:'Ühikud', type:'text', q:'Mis on elektrilaengu SI-ühik?', mc:['Kulon','Amper','Volt','Oom'], mcC:0, a:['kulon','c','coulomb'], h:'Tähis C.', e:'Elektrilaengu SI-ühik on kulon (C).' },
+        { id:'e_t5', topic:'elekter', sub:'Ühikud', type:'text', q:'Mis on voolutugevuse SI-ühik?', mc:['Volt','Amper','Oom','Vatt'], mcC:1, a:['amper','a'], h:'Tähis A.', e:'Voolutugevuse SI-ühik on amper (A).' },
+        { id:'e_t6', topic:'elekter', sub:'Ühikud', type:'text', q:'Mis on elektripinge SI-ühik?', mc:['Volt','Amper','Oom','Džaul'], mcC:0, a:['volt','v'], h:'Tähis V.', e:'Elektripinge SI-ühik on volt (V).' },
+        { id:'e_t7', topic:'elekter', sub:'Ained', type:'text', q:'Kuidas nimetatakse ainet, mis ei juhi elektrivoolu?', mc:['Juht','Isolaator','Pooljuht','Elektrolüüt'], mcC:1, a:['isolaator','mittejuht'], h:'Nt kumm või klaas.', e:'Aine on isolaator.' },
+        { id:'e_t8', topic:'elekter', sub:'Vooluring', type:'text', q:'Kuidas ühendatakse ampermeeter vooluringi?', mc:['Jadamisi','Rööbiti','Lühisesse','Üle pingeallika'], mcC:0, a:['jadamisi','jada'], h:'Vool peab läbima seadet.', e:'Ampermeeter ühendatakse jadamisi.' },
+        { id:'e_t9', topic:'elekter', sub:'Vooluring', type:'text', q:'Kuidas ühendatakse voltmeeter vooluringi?', mc:['Jadamisi','Rööbiti','Maandusse','Lahti'], mcC:1, a:['rööbiti','roobiti','paralleelselt'], h:'Mõõdab kahe punkti vahel.', e:'Voltmeeter ühendatakse rööbiti.' },
+        { id:'e_t10', topic:'elekter', sub:'Ohutus', type:'text', q:'Mis juhtub, kui vooluallika klemmid ühendatakse otse väikese takistusega juhtmega?', mc:['Katkestus','Lühis','Jadaühendus','Võimsus langeb'], mcC:1, a:['lühis','lyhis'], h:'Voolutugevus kasvab järsult.', e:'Tekib ohtlik lühis.' },
+        { id:'e_t11', topic:'elekter', sub:'Laengud', type:'text', q:'Kuidas mõjuvad üksteisele kaks negatiivset elektrilaengut?', mc:['Tõmbuvad','Tõukuvad','Ei mõju','Ühinevad'], mcC:1, a:['tõukuvad','toukuvad'], h:'Samanimelised laengud.', e:'Samanimelised laengud tõukuvad.' },
+        { id:'e_t12', topic:'elekter', sub:'Laengud', type:'text', q:'Millise märgiga laeng on elektronil?', mc:['Positiivne','Negatiivne','Neutraalne','Muutuv'], mcC:1, a:['negatiivne','-'], h:'Elektron annab miinuse.', e:'Elektroni laeng on negatiivne.' },
+        { id:'e_t13', topic:'elekter', sub:'Ühendused', type:'text', q:'Mis on jadaühenduses kõigis takistites ühesugune?', mc:['Pinge','Voolutugevus','Takistus','Võimsus'], mcC:1, a:['voolutugevus'], h:'Elektronidel on vaid üks tee.', e:'Voolutugevus on ühesugune.' },
+        { id:'e_t14', topic:'elekter', sub:'Ühendused', type:'text', q:'Mis on rööpühenduses kõigis tarbijates ühesugune?', mc:['Voolutugevus','Pinge','Takistus','Soojus'], mcC:1, a:['pinge'], h:'Kõik on sama allika klemmidel.', e:'Pinge on ühesugune.' },
+        { id:'e_t15', topic:'elekter', sub:'Võimsus', type:'text', q:'Mis seadmega mõõdetakse kodus tarbitud elektrienergiat?', mc:['Voltmeeter','Elektriarvesti','Oommeeter','Ampermeeter'], mcC:1, a:['elektriarvesti','arvesti'], h:'Näitab kWh.', e:'Elektriarvesti.' },
+        { id:'e_t16', topic:'elekter', sub:'Takistus', type:'text', q:'Kuidas muutub juhtme takistus, kui juhet pikemaks teha?', mc:['Suureneb','Väheneb','Ei muutu','Kaob'], mcC:0, a:['suureneb'], h:'Pikem tee elektronidele.', e:'Takistus suureneb.' },
+        { id:'e_t17', topic:'elekter', sub:'Takistus', type:'text', q:'Kuidas muutub metalljuhtme takistus, kui see teha paksemaks?', mc:['Suureneb','Väheneb','Ei muutu','Muutub lõpmatuks'], mcC:1, a:['väheneb','vaheneb'], h:'Laiem tee voolule.', e:'Takistus väheneb.' },
+        { id:'e_t18', topic:'elekter', sub:'Vool', type:'text', q:'Mis on elektrivoolu kokkuleppeline suund vooluringis?', mc:['Miinuselt plussile','Plussilt miinusele','Keskelt äärtele','Vahelduv'], mcC:1, a:['plussilt miinusele','+ -> -'], h:'Ajalooline kokkulepe.', e:'Plussilt miinusele.' },
+        { id:'e_t19', topic:'elekter', sub:'Ained', type:'text', q:'Milline metall on parim igapäevane elektrijuht juhtmetes?', mc:['Raud','Vask','Plii','Tsink'], mcC:1, a:['vask'], h:'Punakas metall.', e:'Vask (Cu).' },
+        { id:'e_t20', topic:'elekter', sub:'Ohutus', type:'text', q:'Mille ühik on kilovatt-tund (kWh)?', mc:['Võimsuse','Elektrienergia','Pinge','Takistuse'], mcC:1, a:['elektrienergia','energia','töö'], h:'Kasutatakse elektriarvel.', e:'Elektrienergia ühik.' },
+
+        // SOOJUS (20)
+        { id:'s_t1', topic:'soojus', sub:'Soojusülekanne', type:'text', q:'Kuidas jõuab Päikese soojus Maale läbi vaakumi?', mc:['Soojusjuhtivus','Konvektsioon','Soojuskiirgus','Aurutumine'], mcC:2, a:['soojuskiirgus','kiirgus'], h:'Ei vaja aineosakesi.', e:'Läbi vaakumi levib soojus soojuskiirgusena.' },
+        { id:'s_t2', topic:'soojus', sub:'Faasimuutused', type:'text', q:'Kuidas nimetatakse veeauru muutumist vedelaks veeks?', mc:['Aurutumine','Kondenseerumine','Tahkumine','Sulamine'], mcC:1, a:['kondenseerumine','kondensatsioon'], h:'Gaas → vedelik.', e:'See on kondenseerumine.' },
+        { id:'s_t3', topic:'soojus', sub:'Faasimuutused', type:'text', q:'Kuidas nimetatakse aine muutumist tahkest olekust vedelasse?', mc:['Tahkumine','Sulamine','Aurutumine','Sublimatsioon'], mcC:1, a:['sulamine'], h:'Jää muutub veeks.', e:'See on sulamine.' },
+        { id:'s_t4', topic:'soojus', sub:'Faasimuutused', type:'text', q:'Kuidas nimetatakse vedeliku muutumist gaasiks kogu vedeliku ulatuses?', mc:['Keemine','Sulamine','Kondenseerumine','Härmatumine'], mcC:0, a:['keemine'], h:'100 °C vee jaoks.', e:'See on keemine.' },
+        { id:'s_t5', topic:'soojus', sub:'Soojusülekanne', type:'text', q:'Millise soojusülekandega soojeneb kogu tuba radiaatori abil?', mc:['Soojusjuhtivus','Konvektsioon','Soojuskiirgus','Difusioon'], mcC:1, a:['konvektsioon'], h:'Soe õhk tõuseb üles.', e:'See on konvektsioon.' },
+        { id:'s_t6', topic:'soojus', sub:'Soojusülekanne', type:'text', q:'Kuidas soojeneb metalllusika vars kuumas tees?', mc:['Soojusjuhtivus','Konvektsioon','Kiirgus','Aurumine'], mcC:0, a:['soojusjuhtivus'], h:'Osakesed annavad energiat edasi.', e:'See on soojusjuhtivus.' },
+        { id:'s_t7', topic:'soojus', sub:'Temperatuur', type:'text', q:'Mis on temperatuuri SI-ühik?', mc:['Celsiuse kraad','Kelvin','Fahrenheit','Džaul'], mcC:1, a:['kelvin','k'], h:'Tähis K.', e:'SI-ühik on kelvin (K).' },
+        { id:'s_t8', topic:'soojus', sub:'Temperatuur', type:'text', q:'Kui palju on absoluutne null Celsiuse skaalal?', mc:['0 °C','-100 °C','-273 °C','-460 °C'], mcC:2, a:['-273 °c','-273'], h:'0 K = ? °C.', e:'Ligikaudu -273 °C.' },
+        { id:'s_t9', topic:'soojus', sub:'Temperatuur', type:'text', q:'Milline on vee keemistemperatuur normaalrõhul?', mc:['0 °C','50 °C','100 °C','273 °C'], mcC:2, a:['100 °c','100'], h:'Celsiuse skaala ülemine punkt.', e:'100 °C.' },
+        { id:'s_t10', topic:'soojus', sub:'Temperatuur', type:'text', q:'Milline on jää sulamistemperatuur normaalrõhul?', mc:['-10 °C','0 °C','4 °C','10 °C'], mcC:1, a:['0 °c','0'], h:'Celsiuse skaala alumine punkt.', e:'0 °C.' },
+        { id:'s_t11', topic:'soojus', sub:'Ühikud', type:'text', q:'Mis on soojushulga SI-ühik?', mc:['Kelvin','Džaul','Vatt','Njuuton'], mcC:1, a:['džaul','j'], h:'Sama mis energial.', e:'Džaul (J).' },
+        { id:'s_t12', topic:'soojus', sub:'Aine olekud', type:'text', q:'Kuidas nimetatakse aine muutumist tahkest otse gaasiliseks?', mc:['Sulamine','Sublimatsioon','Kondenseerumine','Keemine'], mcC:1, a:['sublimatsioon'], h:'Nt kuiv jää.', e:'See on sublimatsioon.' },
+        { id:'s_t13', topic:'soojus', sub:'Mõisted', type:'text', q:'Kuidas nimetatakse keha kõikide osakeste kineetilise ja potentsiaalse energia summat?', mc:['Soojushulk','Siseenergia','Mehaaniline töö','Võimsus'], mcC:1, a:['siseenergia'], h:'Algab S-tähega.', e:'See on siseenergia.' },
+        { id:'s_t14', topic:'soojus', sub:'Kiirgus', type:'text', q:'Millist värvi pind neelab soojuskiirgust kõige paremini?', mc:['Valge','Must','Peegeldav hõbe','Kollane'], mcC:1, a:['must'], h:'Päikese käes kuumim.', e:'Must pind.' },
+        { id:'s_t15', topic:'soojus', sub:'Soojusülekanne', type:'text', q:'Miks on termose seinte vahel vaakum?', mc:['Et vähendada kiirgust','Et vältida soojusjuhtivust ja konvektsiooni','Et termos oleks raskem','Et vesi keeks'], mcC:1, a:['soojusjuhtivust ja konvektsiooni','vältida soojuskadu'], h:'Vaakumis pole aineosakesi.', e:'Väldib soojusjuhtivust ja konvektsiooni.' },
+        { id:'s_t16', topic:'soojus', sub:'Aine omadused', type:'text', q:'Kuidas muutub enamiku tahkete kehade ruumala kuumutamisel?', mc:['Suureneb','Väheneb','Ei muutu','Jääb nulliks'], mcC:0, a:['suureneb'], h:'Soojuspaisumine.', e:'Ruumala suureneb.' },
+        { id:'s_t17', topic:'soojus', sub:'Seadmed', type:'text', q:'Mis seadmega mõõdetakse temperatuuri?', mc:['Baromeeter','Termomeeter','Kalorimeeter','Voltmeeter'], mcC:1, a:['termomeeter'], h:'Kõigile tuntud.', e:'Termomeeter.' },
+        { id:'s_t18', topic:'soojus', sub:'Soojusülekanne', type:'text', q:'Milline aine on hea soojusisolaator (halb soojusjuht)?', mc:['Vask','Alumiinium','Vill/õhk','Raud'], mcC:2, a:['vill','õhk'], h:'Kasutatakse talveriietes.', e:'Vill ja õhk on head isolaatorid.' },
+        { id:'s_t19', topic:'soojus', sub:'Faasimuutused', type:'text', q:'Kas jää sulamise ajal tema temperatuur tõuseb, langeb või jääb püsivaks?', mc:['Tõuseb','Langeb','Jääb püsivaks','Kõigub'], mcC:2, a:['jääb püsivaks','püsivaks','ei muutu'], h:'Soojus läheb kristallivõre lõhkumisele.', e:'Temperatuur jääb püsivaks (0 °C).' },
+        { id:'s_t20', topic:'soojus', sub:'Faasimuutused', type:'text', q:'Kas aurustumine jahutab või soojendab vedelikku?', mc:['Jahutab','Soojendab','Ei mõjuta','Külmutab koheselt'], mcC:0, a:['jahutab'], h:'Miks higistamine aitab?', e:'Aurustumine jahutab.' },
+
+        // OPTIKA (20)
+        { id:'o_t1', topic:'optika', sub:'Läätsed', type:'text', q:'Milline lääts koondab valguskiiri?', mc:['Kumerlääts','Nõguslääts','Tasapeegel','Prisma'], mcC:0, a:['kumerlääts','kumer'], h:'Plusslääts.', e:'Kumerlääts koondab kiiri.' },
+        { id:'o_t2', topic:'optika', sub:'Dispersioon', type:'text', q:'Kuidas nimetatakse valge valguse lagunemist värvideks prismas?', mc:['Difraktsioon','Dispersioon','Peegeldumine','Murdumine'], mcC:1, a:['dispersioon'], h:'Algab D-ga.', e:'See nähtus on dispersioon.' },
+        { id:'o_t3', topic:'optika', sub:'Läätsed', type:'text', q:'Milline lääts hajutab valguskiiri?', mc:['Kumerlääts','Nõguslääts','Koondav lääts','Luup'], mcC:1, a:['nõguslääts','noguslaats'], h:'Miinuslääts.', e:'Nõguslääts hajutab kiiri.' },
+        { id:'o_t4', topic:'optika', sub:'Ühikud', type:'text', q:'Mis on läätse optilise tugevuse ühik?', mc:['Meeter','Dioptria','Vatt','Džaul'], mcC:1, a:['dioptria','dpt'], h:'Tähis dpt.', e:'Optilise tugevuse ühik on dioptria (dpt).' },
+        { id:'o_t5', topic:'optika', sub:'Kiirus', type:'text', q:'Kui suur on valguse kiirus vaakumis ligikaudu?', mc:['300 000 km/s','340 m/s','1000 km/s','300 km/h'], mcC:0, a:['300 000 km/s','300000 km/s','3e8 m/s'], h:'Universumi suurim kiirus.', e:'Ligikaudu 300 000 km/s.' },
+        { id:'o_t6', topic:'optika', sub:'Spekter', type:'text', q:'Milline vikerkaare värv murdub prismas kõige vähem?', mc:['Violetne','Punane','Sinine','Roheline'], mcC:1, a:['punane'], h:'Kõige pikem lainepikkus.', e:'Punane valgus murdub kõige vähem.' },
+        { id:'o_t7', topic:'optika', sub:'Spekter', type:'text', q:'Milline vikerkaare värv murdub prismas kõige rohkem?', mc:['Punane','Kollane','Violetne','Roheline'], mcC:2, a:['violetne','lilla'], h:'Kõige lühem lainepikkus.', e:'Violetne valgus murdub kõige rohkem.' },
+        { id:'o_t8', topic:'optika', sub:'Peegeldumine', type:'text', q:'Kuidas on omavahel seotud langemisnurk ja peegeldumisnurk?', mc:['Langemisnurk on suurem','Need on võrdsed','Peegeldumisnurk on suurem','Summa on 90°'], mcC:1, a:['võrdsed','vordsed'], h:'Peegeldumisseadus.', e:'Langemisnurk ja peegeldumisnurk on võrdsed.' },
+        { id:'o_t9', topic:'optika', sub:'Peegeldumine', type:'text', q:'Kuhu tekib kujutis tasapeeglis?', mc:['Peegli ette','Peegli taha','Kujutist ei teki','Lõpmatusse'], mcC:1, a:['peegli taha'], h:'Näiv kujutis.', e:'Kujutis tekib peegli taha.' },
+        { id:'o_t10', topic:'optika', sub:'Murdumine', type:'text', q:'Miks paistab vees olev kõrs murdununa?', mc:['Peegeldumise tõttu','Valguse murdumise tõttu','Hajumise tõttu','Soojuse tõttu'], mcC:1, a:['valguse murdumise tõttu','murdumine'], h:'Valgus muudab keskkonda.', e:'Valguse murdumine õhu ja vee piiril.' },
+        { id:'o_t11', topic:'optika', sub:'Silm', type:'text', q:'Millist läätse kasutatakse lühinägelikkuse parandamiseks?', mc:['Kumerläätse','Nõgusläätse','Prismat','Tasaklaasi'], mcC:1, a:['nõguslääts','nõgusläätse'], h:'Miinusprillid.', e:'Nõgusläätse.' },
+        { id:'o_t12', topic:'optika', sub:'Silm', type:'text', q:'Millist läätse kasutatakse kaugnägelikkuse parandamiseks?', mc:['Kumerläätse','Nõgusläätse','Hajutavat läätse','Peeglit'], mcC:0, a:['kumerlääts','kumerläätse'], h:'Plussprillid.', e:'Kumerläätse.' },
+        { id:'o_t13', topic:'optika', sub:'Läätsed', type:'text', q:'Kuidas nimetatakse punkti, kuhu kumerläätse läbivad paralleelsed kiired koonduvad?', mc:['Optiline kese','Fookus','Vari','Nõgusus'], mcC:1, a:['fookus'], h:'Tähis F.', e:'See punkt on fookus.' },
+        { id:'o_t14', topic:'optika', sub:'Kiirgus', type:'text', q:'Kuidas nimetatakse punasest valgusest pikema lainepikkusega nähtamatut kiirgust?', mc:['Ultraviolettkiirgus','Infrapunakiirgus','Röntgenkiirgus','Gammakiirgus'], mcC:1, a:['infrapuna','infrapunakiirgus'], h:'Soojuskiirgus.', e:'Infrapunakiirgus.' },
+        { id:'o_t15', topic:'optika', sub:'Kiirgus', type:'text', q:'Milline nähtamatu kiirgus põhjustab päevitumist ja võib kahjustada nahka?', mc:['Infrapuna','Ultraviolett','Raadiolained','Mikrolained'], mcC:1, a:['ultraviolett','uv','uv-kiirgus'], h:'Lühend UV.', e:'Ultraviolettkiirgus (UV).' },
+        { id:'o_t16', topic:'optika', sub:'Mõisted', type:'text', q:'Kuidas levib valgus homogeenses (ühtlases) läbipaistvas keskkonnas?', mc:['Kõverjooneliselt','Sirgjooneliselt','Ringjooneliselt','Sik-sakis'], mcC:1, a:['sirgjooneliselt'], h:'Miks tekivad teravad varjud?', e:'Sirgjooneliselt.' },
+        { id:'o_t17', topic:'optika', sub:'Mõisted', type:'text', q:'Kuidas nimetatakse ruumipiirkonda, kuhu valgusallikast valgus ei pääse?', mc:['Fookus','Vari','Spekter','Kiir'], mcC:1, a:['vari'], h:'Tekib läbipaistmatu keha taha.', e:'See on vari.' },
+        { id:'o_t18', topic:'optika', sub:'Loodus', type:'text', q:'Mis põhjustab päikesevarjutuse?', mc:['Maa on Päikese ja Kuu vahel','Kuu on Maa ja Päikese vahel','Pilved katavad Kuu','Päike jahtub'], mcC:1, a:['kuu on maa ja päikese vahel'], h:'Kuu vari langeb Maale.', e:'Kuu on Maa ja Päikese vahel.' },
+        { id:'o_t19', topic:'optika', sub:'Seadmed', type:'text', q:'Mis on kõige lihtsam optiline suurendusseade (üks kumerlääts)?', mc:['Teleskoop','Luup','Periskoop','Prisma'], mcC:1, a:['luup'], h:'Suurendusklaas.', e:'Luup.' },
+        { id:'o_t20', topic:'optika', sub:'Kiirus', type:'text', q:'Kas valgus levib klaasis kiiremini või aeglasemalt kui vaakumis?', mc:['Kiiremini','Aeglasemalt','Sama kiiresti','Ei levi üldse'], mcC:1, a:['aeglasemalt'], h:'Tihedam keskkond aeglustab.', e:'Aeglasemalt.' },
+
+        // MAGNETISM (20)
+        { id:'g_t1', topic:'magnetism', sub:'Magnetpoolused', type:'text', q:'Kas samanimelised magnetpoolused (N ja N) tõmbuvad või tõukuvad?', mc:['Tõmbuvad','Tõukuvad','Mõju puudub','Pöörlevad'], mcC:1, a:['tõukuvad','toukuvad'], h:'Sama poolus...', e:'Samanimelised poolused tõukuvad.' },
+        { id:'g_t2', topic:'magnetism', sub:'Ühikud', type:'text', q:'Mis on magnetilise induktsiooni SI-ühik?', mc:['Tesla','Vatt','Oom','Amper'], mcC:0, a:['tesla','t'], h:'Tähis T.', e:'Magnetvälja ühik on tesla (T).' },
+        { id:'g_t3', topic:'magnetism', sub:'Magnetpoolused', type:'text', q:'Kas erinimelised magnetpoolused (N ja S) tõmbuvad või tõukuvad?', mc:['Tõmbuvad','Tõukuvad','Ei mõju','Tühistuvad'], mcC:0, a:['tõmbuvad','tombuvad'], h:'Vastandid...', e:'Erinimelised poolused tõmbuvad.' },
+        { id:'g_t4', topic:'magnetism', sub:'Poolused', type:'text', q:'Mitu poolust on igal tavalisel püsimagnetil?', mc:['Üks','Kaks','Kolm','Neli'], mcC:1, a:['kaks','2'], h:'Põhja- ja lõunapoolus.', e:'Alati kaks poolust (N ja S).' },
+        { id:'g_t5', topic:'magnetism', sub:'Seadmed', type:'text', q:'Mis seadmega määratakse ilmakaari Maa magnetvälja abil?', mc:['Baromeeter','Kompass','Voltmeeter','Ampermeeter'], mcC:1, a:['kompass'], h:'Magnetnõel näitab põhja.', e:'Kompass.' },
+        { id:'g_t6', topic:'magnetism', sub:'Ained', type:'text', q:'Milline metall tõmbub tugevalt magneti külge?', mc:['Vask','Alumiinium','Raud','Kuld'], mcC:2, a:['raud'], h:'Ferromagneetik.', e:'Raud (ka nikkel ja koobalt).' },
+        { id:'g_t7', topic:'magnetism', sub:'Jõujooned', type:'text', q:'Millisest poolusest väljuvad magnetvälja jõujooned väljaspool magnetit?', mc:['Lõunapoolusest (S)','Põhjapoolusest (N)','Keskelt','Ei välju'], mcC:1, a:['põhjapoolusest','n'], h:'Kokkuleppeline suund.', e:'Põhjapoolusest (N) lõunapoolusesse (S).' },
+        { id:'g_t8', topic:'magnetism', sub:'Elektromagnet', type:'text', q:'Kuidas nimetatakse pooli, mille sees on rauast südamik ja mida läbib elektrivool?', mc:['Püsimagnet','Elektromagnet','Kondensaator','Takisti'], mcC:1, a:['elektromagnet'], h:'Töötab ainult vooluga.', e:'Elektromagnet.' },
+        { id:'g_t9', topic:'magnetism', sub:'Elektromagnet', type:'text', q:'Kuidas saab elektromagneti magnetvälja tugevamaks muuta?', mc:['Keerdude arvu vähendades','Voolutugevust suurendades','Raudsüdamiku eemaldades','Juhtme pikkust vähendades'], mcC:1, a:['voolutugevust suurendades'], h:'Rohkem voolu või keerde.', e:'Voolutugevust suurendades.' },
+        { id:'g_t10', topic:'magnetism', sub:'Induktsioon', type:'text', q:'Kuidas nimetatakse nähtust, kus muutuv magnetväli tekitab juhtmes elektrivoolu?', mc:['Dispersioon','Elektromagnetiline induktsioon','Resonants','Sublimatsioon'], mcC:1, a:['elektromagnetiline induktsioon','induktsioon'], h:'Avastas M. Faraday.', e:'Elektromagnetiline induktsioon.' },
+        { id:'g_t11', topic:'magnetism', sub:'Seadmed', type:'text', q:'Mis seade muudab mehaanilise energia elektrienergiaks?', mc:['Elektrimootor','Elektrigeneraator','Transformaator','Termomeeter'], mcC:1, a:['elektrigeneraator','generaator'], h:'Elektrijaamades.', e:'Generaator.' },
+        { id:'g_t12', topic:'magnetism', sub:'Seadmed', type:'text', q:'Mis seade muudab elektrienergia mehaaniliseks energiaks?', mc:['Generaator','Elektrimootor','Transformaator','Voltmeeter'], mcC:1, a:['elektrimootor','mootor'], h:'Paneb ratta pöörlema.', e:'Elektrimootor.' },
+        { id:'g_t13', topic:'magnetism', sub:'Seadmed', type:'text', q:'Mis seade on mõeldud vahelduvpinge muutmiseks (tõstmiseks või alandamiseks)?', mc:['Transformaator','Takisti','Generaator','Patarei'], mcC:0, a:['transformaator','trafo'], h:'Lühidalt trafo.', e:'Transformaator.' },
+        { id:'g_t14', topic:'magnetism', sub:'Maa', type:'text', q:'Kuhu lähedale jääb Maa magnetiline lõunapoolus?', mc:['Geograafilise põhjapooluse lähedale','Ekvaatorile','Geograafilise lõunapooluse lähedale','Kuu peale'], mcC:0, a:['geograafilise põhjapooluse lähedale'], h:'Magnetnõela N-poolus tõmbub sinna.', e:'Geograafilise põhjapooluse lähedale.' },
+        { id:'g_t15', topic:'magnetism', sub:'Loodus', type:'text', q:'Mis kaitseb Maad kahjuliku päikesetuule laetud osakeste eest?', mc:['Osoonikiht','Maa magnetväli','Pilved','Mered'], mcC:1, a:['maa magnetväli','magnetväli'], h:'Tekitab ka virmalised.', e:'Maa magnetväli.' },
+        { id:'g_t16', topic:'magnetism', sub:'Loodus', type:'text', q:'Milline kaunis nähtus tekib pooluste lähedal, kui päikesetuule osakesed põrkuvad atmosfääriga?', mc:['Vikerkaar','Virmalised','Äike','Miraaž'], mcC:1, a:['virmalised'], h:'Öises taevas.', e:'Virmalised.' },
+        { id:'g_t17', topic:'magnetism', sub:'Püsimagnet', type:'text', q:'Mis juhtub, kui püsimagnet pooleks murda?', mc:['Ühel tükil on ainult N ja teisel ainult S','Mõlemast tükist saab uus kahe poolusega magnet','Magnetväljad kaovad','Tükid muutuvad plastiks'], mcC:1, a:['mõlemast tükist saab uus magnet'], h:'Magnetil ei saa olla ühte poolust.', e:'Tekib kaks uut magnetit.' },
+        { id:'g_t18', topic:'magnetism', sub:'Seadmed', type:'text', q:'Kas transformaator töötab alalisvooluga või vahelduvvooluga?', mc:['Ainult alalisvooluga','Ainult vahelduvvooluga','Mõlemaga','Ei tööta vooluga'], mcC:1, a:['vahelduvvooluga','vahelduvvool'], h:'Vajab muutuvat magnetvälja.', e:'Ainult vahelduvvooluga.' },
+        { id:'g_t19', topic:'magnetism', sub:'Jõujooned', type:'text', q:'Kus on püsimagneti magnetväli kõige tugevam?', mc:['Keskosas','Pooluste juures','Kaugel eemal','Kõikjal ühtlane'], mcC:1, a:['pooluste juures','poolustel'], h:'Seal on jõujooned kõige tihedamad.', e:'Pooluste juures.' },
+        { id:'g_t20', topic:'magnetism', sub:'Ained', type:'text', q:'Kas plastik tõmbub magneti külge?', mc:['Jah, tugevalt','Ei','Ainult soojalt','Ainult pimedas'], mcC:1, a:['ei'], h:'Pole ferromagneetik.', e:'Ei tõmbu.' },
+
+        // TUUMAFÜÜSIKA (20)
+        { id:'t_t1', topic:'tuuma', sub:'Tuuma ehitus', type:'text', q:'Millised osakesed asuvad aatomi tuumas?', mc:['Elektronid ja prootonid','Prootonid ja neutronid','Ainult elektronid','Ainult neutronid'], mcC:1, a:['prootonid ja neutronid','neutronid ja prootonid'], h:'Elektronid on tuumast väljas.', e:'Tuum koosneb prootonitest ja neutronitest.' },
+        { id:'t_t2', topic:'tuuma', sub:'Kiirgused', type:'text', q:'Milline kiirgus on kõige suurema läbimisvõimega?', mc:['Alfa','Beeta','Gamma','Infrapuna'], mcC:2, a:['gamma','γ','gammakiirgus'], h:'Vajab paksu pliid.', e:'Gammakiirgus (γ).' },
+        { id:'t_t3', topic:'tuuma', sub:'Kiirgused', type:'text', q:'Millise kiirguse peatab juba paberileht?', mc:['Alfa','Beeta','Gamma','Röntgen'], mcC:0, a:['alfa','α','alfakiirgus'], h:'Kõige raskem osake.', e:'Alfakiirgus (α).' },
+        { id:'t_t4', topic:'tuuma', sub:'Tuuma ehitus', type:'text', q:'Millise elektrilaenguga on prooton?', mc:['Positiivse','Negatiivse','Neutraalse','Muutuva'], mcC:0, a:['positiivse','positiivne','+'], h:'P = pluss.', e:'Prooton on positiivse laenguga.' },
+        { id:'t_t5', topic:'tuuma', sub:'Tuuma ehitus', type:'text', q:'Millise elektrilaenguga on neutron?', mc:['Positiivse','Negatiivse','Neutraalse (0)','Topeltlaenguga'], mcC:2, a:['neutraalse','0','puudub'], h:'Neutron = neutraalne.', e:'Neutronil laeng puudub.' },
+        { id:'t_t6', topic:'tuuma', sub:'Mõisted', type:'text', q:'Mida näitab elemendi järjenumber (laenguarv Z)?', mc:['Neutronite arvu','Prootonite arvu tuumas','Aatomi kiirust','Massi grammides'], mcC:1, a:['prootonite arvu'], h:'Neutraalses aatomis ka elektronide arvu.', e:'Prootonite arvu tuumas.' },
+        { id:'t_t7', topic:'tuuma', sub:'Mõisted', type:'text', q:'Mis on isotoobid?', mc:['Sama massiga erinevad elemendid','Sama prootonite arvu, kuid erineva neutronite arvuga aatomid','Ainult elektronid','Laenguta aatomid'], mcC:1, a:['sama prootonite ja erineva neutronite arvuga'], h:'Erinev massiarv.', e:'Sama Z, erinev A (neutronite arv).' },
+        { id:'t_t8', topic:'tuuma', sub:'Kiirgused', type:'text', q:'Millest koosneb beetakiirgus (β)?', mc:['Heeliumi tuumadest','Kiiretest elektronidest','Footonitest','Neutronitest'], mcC:1, a:['kiiretest elektronidest','elektronid'], h:'Negatiivselt laetud.', e:'Kiirete elektronide voog.' },
+        { id:'t_t9', topic:'tuuma', sub:'Kiirgused', type:'text', q:'Millest koosneb alfakiirgus (α)?', mc:['Heeliumi tuumadest','Elektronidest','Elektromagnetlainetest','Prootonitest'], mcC:0, a:['heeliumi tuumadest'], h:'2 prootonit + 2 neutronit.', e:'Heeliumi aatomi tuumadest.' },
+        { id:'t_t10', topic:'tuuma', sub:'Kiirgused', type:'text', q:'Millist kiirgust iseloomustab kõrge energiaga elektromagnetlaine?', mc:['Alfa','Beeta','Gamma','Heli'], mcC:2, a:['gamma','gammakiirgus'], h:'Pole osake.', e:'Gammakiirgus.' },
+        { id:'t_t11', topic:'tuuma', sub:'Ajalugu', type:'text', q:'Milline teadlane avastas radioaktiivsuse?', mc:['Isaac Newton','Henri Becquerel','Georg Ohm','Albert Einstein'], mcC:1, a:['becquerel','henri becquerel'], h:'B-tähega.', e:'Henri Becquerel.' },
+        { id:'t_t12', topic:'tuuma', sub:'Ohutus', type:'text', q:'Millise materjali kiht on parim gammakiirguse eest kaitsmiseks?', mc:['Paber','Plii (Pb)','Puit','Klaas'], mcC:1, a:['plii','pb'], h:'Väga tihe metall.', e:'Paks pliikiht.' },
+        { id:'t_t13', topic:'tuuma', sub:'Reaktsioonid', type:'text', q:'Kuidas nimetatakse raske aatomituuma (nt uraani) jagunemist kaheks kergemaks?', mc:['Tuumasüntees','Tuumade lõhustumine','Kondenseerumine','Radioaktiivsus'], mcC:1, a:['tuumade lõhustumine','lõhustumine'], h:'Kasutatakse tuumaelektrijaamas.', e:'Tuumade lõhustumine.' },
+        { id:'t_t14', topic:'tuuma', sub:'Reaktsioonid', type:'text', q:'Milline protsess annab energiat Päikesele ja tähtedele?', mc:['Tuumade lõhustumine','Tuumasüntees','Keemiline põlemine','Hõõrdumine'], mcC:1, a:['tuumasüntees','termotuumareaktsioon'], h:'Kerged tuumad ühinevad.', e:'Tuumasüntees.' },
+        { id:'t_t15', topic:'tuuma', sub:'Seadmed', type:'text', q:'Mis seadmega tuvastatakse ja mõõdetakse radioaktiivset kiirgust?', mc:['Baromeeter','Geigeri loendur','Voltmeeter','Ampermeeter'], mcC:1, a:['geigeri loendur','dosimeeter'], h:'Teeb tiksuvat häält.', e:'Geigeri loendur (või dosimeeter).' },
+        { id:'t_t16', topic:'tuuma', sub:'Ühikud', type:'text', q:'Mis on radioaktiivsuse ühik SI-süsteemis?', mc:['Bekrell','Džaul','Tesla','Paskal'], mcC:0, a:['bekrell','bq'], h:'1 lagunemine sekundis.', e:'Bekrell (Bq).' },
+        { id:'t_t17', topic:'tuuma', sub:'Mõisted', type:'text', q:'Kuidas nimetatakse ajavahemikku, mille jooksul laguneb pool radioaktiivse aine tuumadest?', mc:['Periood','Poolestusaeg','Sagedus','Kiirgusdoos'], mcC:1, a:['poolestusaeg'], h:'Pool jääb alles.', e:'Poolestusaeg.' },
+        { id:'t_t18', topic:'tuuma', sub:'Aatom', type:'text', q:'Kuidas nimetatakse aatomi ehituse mudelit, kus elektronid tiirlevad ümber tuuma?', mc:['Ploomipudeli mudel','Planetaarne mudel','Kandiline mudel','Kivimudel'], mcC:1, a:['planetaarne mudel','planetaarne'], h:'Nagu planeedid ümber Päikese.', e:'Rutherfordi planetaarne mudel.' },
+        { id:'t_t19', topic:'tuuma', sub:'Ohutus', type:'text', q:'Milline kiirgus peatub tavaliselt mõne millimeetri paksuse alumiiniumplekiga?', mc:['Alfa','Beeta','Gamma','Kosmiline'], mcC:1, a:['beeta','β'], h:'Keskmise läbimisvõimega.', e:'Beetakiirgus (β).' },
+        { id:'t_t20', topic:'tuuma', sub:'Kiirgused', type:'text', q:'Kas looduslik taustakiirgus on olemas ka ilma tuumaelektrijaamadeta?', mc:['Jah','Ei','Ainult kosmoses','Ainult talvel'], mcC:0, a:['jah'], h:'Kivimid, radoon, kosmos.', e:'Jah, looduslik taustakiirgus on kõikjal.' }
+    ];
+
+    /* =====================================================================
+       PROCEDURAL CONVERSION (15 TEMPLATES) & CALCULATION (MULTI-STEP!)
+    ===================================================================== */
+    const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    function makeMC(ans, unit, alts) {
+        const set = [ans, ...alts].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4);
+        while (set.length < 4) set.push(`${ans} (${set.length})`);
+        set.sort(() => Math.random() - 0.5);
+        return { opts: set.map(x => unit ? `${x} ${unit}` : `${x}`), idx: set.indexOf(ans) };
+    }
+
+    function generateConversionQ(topic) {
+        const allConv = [
+            // 15 CONVERSION TEMPLATES
+            () => { const kj = rand([2,3,5,8,12]), j=kj*1000, mc=makeMC(kj,'kJ',[kj*10,kj*100,j]); return { id:`c_j_${j}`, tpl:'c_j', topic:'mehaanika', sub:'Teisendamine', type:'calc', q:`Teisenda ${j} J kilodžaulideks (kJ).`, mc:mc.opts, mcC:mc.idx, a:[`${kj} kJ`,`${kj}kJ`], h:'1 kJ = 1000 J.', e:`${j} J / 1000 = ${kj} kJ.` }; },
+            () => { const g = rand([500,1500,2500,4000]), kg=g/1000, mc=makeMC(String(kg).replace('.',','),'kg',[String(kg*10).replace('.',','),String(kg/10).replace('.',','),String(g)]); return { id:`c_g_${g}`, tpl:'c_g', topic:'mehaanika', sub:'Teisendamine', type:'calc', q:`Teisenda ${g} g kilogrammideks (kg).`, mc:mc.opts, mcC:mc.idx, a:[`${kg} kg`,`${String(kg).replace('.',',')} kg`], h:'1 kg = 1000 g.', e:`${g} g = ${String(kg).replace('.',',')} kg.` }; },
+            () => { const km = rand([1.5,2,3.5,5]), m=km*1000, mc=makeMC(m,'m',[km*100,km*10,m*10]); return { id:`c_m_${m}`, tpl:'c_m', topic:'mehaanika', sub:'Teisendamine', type:'calc', q:`Teisenda ${String(km).replace('.',',')} km meetriteks (m).`, mc:mc.opts, mcC:mc.idx, a:[`${m} m`,`${m}m`], h:'1 km = 1000 m.', e:`${String(km).replace('.',',')} km = ${m} m.` }; },
+            () => { const kmh = rand([36,54,72,90,108]), ms=kmh/3.6, mc=makeMC(ms,'m/s',[kmh, ms*2, Math.round(ms+5)]); return { id:`c_v_${kmh}`, tpl:'c_v', topic:'mehaanika', sub:'Teisendamine', type:'calc', q:`Teisenda kiirus ${kmh} km/h ühikutesse m/s.`, mc:mc.opts, mcC:mc.idx, a:[`${ms} m/s`,`${ms}m/s`], h:'Jaga 3,6-ga.', e:`${kmh} / 3,6 = ${ms} m/s.` }; },
+            () => { const ms = rand([5,10,15,20,25]), kmh=ms*3.6, mc=makeMC(kmh,'km/h',[ms, kmh/2, kmh+10]); return { id:`c_v2_${ms}`, tpl:'c_v2', topic:'mehaanika', sub:'Teisendamine', type:'calc', q:`Teisenda kiirus ${ms} m/s ühikutesse km/h.`, mc:mc.opts, mcC:mc.idx, a:[`${kmh} km/h`,`${kmh}km/h`], h:'Korruta 3,6-ga.', e:`${ms} · 3,6 = ${kmh} km/h.` }; },
+            () => { const l = rand([500,1000,2500,4000]), m3=l/1000, mc=makeMC(String(m3).replace('.',','),'m³',[String(l), String(m3*10).replace('.',','), String(m3*100).replace('.',',')]); return { id:`c_vol_${l}`, tpl:'c_vol', topic:'mehaanika', sub:'Teisendamine', type:'calc', q:`Teisenda ruumala ${l} liitrit kuupmeetriteks (m³).`, mc:mc.opts, mcC:mc.idx, a:[`${m3} m³`,`${String(m3).replace('.',',')} m³`,`${m3} m3`], h:'1 m³ = 1000 l.', e:`${l} l = ${String(m3).replace('.',',')} m³.` }; },
+            () => { const cm2 = rand([2000,5000,10000,25000]), m2=cm2/10000, mc=makeMC(String(m2).replace('.',','),'m²',[String(m2*10).replace('.',','),String(m2*100).replace('.',','),String(cm2)]); return { id:`c_ar_${cm2}`, tpl:'c_ar', topic:'mehaanika', sub:'Teisendamine', type:'calc', q:`Teisenda pindala ${cm2} cm² ruutmeetriteks (m²).`, mc:mc.opts, mcC:mc.idx, a:[`${m2} m²`,`${String(m2).replace('.',',')} m²`,`${m2} m2`], h:'1 m² = 10 000 cm².', e:`${cm2} cm² = ${String(m2).replace('.',',')} m².` }; },
+            () => { const gcm = rand([0.8,1,2,2.7,7.8]), kgm=Math.round(gcm*1000), mc=makeMC(kgm,'kg/m³',[kgm/10, kgm/100, gcm]); return { id:`c_d_${kgm}`, tpl:'c_d', topic:'mehaanika', sub:'Teisendamine', type:'calc', q:`Teisenda tihedus ${String(gcm).replace('.',',')} g/cm³ ühikutesse kg/m³.`, mc:mc.opts, mcC:mc.idx, a:[`${kgm} kg/m³`,`${kgm} kg/m3`], h:'Korruta 1000-ga.', e:`${String(gcm).replace('.',',')} g/cm³ = ${kgm} kg/m³.` }; },
+            () => { const ma = rand([200,500,1500,2500]), a=ma/1000, mc=makeMC(String(a).replace('.',','),'A',[String(a*10).replace('.',','),String(ma),String(a+1).replace('.',',')]); return { id:`c_ma_${ma}`, tpl:'c_ma', topic:'elekter', sub:'Teisendamine', type:'calc', q:`Teisenda ${ma} mA ampriteks (A).`, mc:mc.opts, mcC:mc.idx, a:[`${a} A`,`${String(a).replace('.',',')} A`], h:'1 A = 1000 mA.', e:`${ma} mA = ${String(a).replace('.',',')} A.` }; },
+            () => { const mw = rand([0.5,1.2,2.5,4]), w=mw*1000000, mc=makeMC(w,'W',[mw*1000,mw*10000,mw*100]); return { id:`c_mw_${mw}`, tpl:'c_mw', topic:'elekter', sub:'Teisendamine', type:'calc', q:`Teisenda võimsus ${String(mw).replace('.',',')} MW (megavatt) vattideks (W).`, mc:mc.opts, mcC:mc.idx, a:[`${w} W`,`${w}W`], h:'Eesliide mega (M) = 1 000 000.', e:`${String(mw).replace('.',',')} MW = ${w} W.` }; },
+            () => { const c = rand([0,20,27,100]), k=c+273, mc=makeMC(k,'K',[c,c+100,273-c]); return { id:`c_k_${c}`, tpl:'c_k', topic:'soojus', sub:'Teisendamine', type:'calc', q:`Teisenda ${c} °C kelvinitesse (K).`, mc:mc.opts, mcC:mc.idx, a:[`${k} K`,`${k}K`], h:'T = t + 273.', e:`${c} + 273 = ${k} K.` }; },
+            () => { const cm = rand([20,50,150,250]), m=cm/100, mc=makeMC(String(m).replace('.',','),'m',[String(m*10).replace('.',','),String(cm),String(m+1).replace('.',',')]); return { id:`c_cm_${cm}`, tpl:'c_cm', topic:'optika', sub:'Teisendamine', type:'calc', q:`Teisenda fookuskaugus ${cm} cm meetriteks (m).`, mc:mc.opts, mcC:mc.idx, a:[`${m} m`,`${String(m).replace('.',',')} m`], h:'1 m = 100 cm.', e:`${cm} cm = ${String(m).replace('.',',')} m.` }; },
+            () => { const mt = rand([500,1000,2000,3500]), t=mt/1000, mc=makeMC(String(t).replace('.',','),'T',[String(mt),String(t*10).replace('.',','),String(t+2).replace('.',',')]); return { id:`c_mt_${mt}`, tpl:'c_mt', topic:'magnetism', sub:'Teisendamine', type:'calc', q:`Teisenda magnetiline induktsioon ${mt} mT tesladeks (T).`, mc:mc.opts, mcC:mc.idx, a:[`${t} T`,`${String(t).replace('.',',')} T`], h:'1 T = 1000 mT.', e:`${mt} mT = ${String(t).replace('.',',')} T.` }; },
+            () => { const min = rand([2,3,5,10]), s=min*60, mc=makeMC(s,'s',[min*10,min*30,s+60]); return { id:`c_min_${min}`, tpl:'c_min', topic:'tuuma', sub:'Teisendamine', type:'calc', q:`Teisenda ${min} minutit sekunditeks (s).`, mc:mc.opts, mcC:mc.idx, a:[`${s} s`,`${s}s`], h:'1 min = 60 s.', e:`${min} · 60 = ${s} s.` }; },
+            () => { const ua = rand([2000,5000,8000,12000]), ma=ua/1000, mc=makeMC(ma,'mA',[ua, ma*10, ma/10]); return { id:`c_ua_${ua}`, tpl:'c_ua', topic:'elekter', sub:'Teisendamine', type:'calc', q:`Teisenda ${ua} μA (mikroamper) milliampriteks (mA).`, mc:mc.opts, mcC:mc.idx, a:[`${ma} mA`,`${ma}mA`], h:'1 mA = 1000 μA.', e:`${ua} μA = ${ma} mA.` }; }
+        ];
+        const byTopic = allConv.map(fn => fn()).filter(q => q.topic === topic);
+        return byTopic.length > 0 ? rand(byTopic) : rand(allConv)();
+    }
+
+    function generateCalcQ(topic) {
+        if (topic === 'mehaanika') {
+            const pick = rand(['force','work','pressure','ep','ek','power','density','multi_fw','multi_pw']);
+            if (pick==='force') { const m=rand([2,3,4,5,6,8,10,12]), f=m*10, mc=makeMC(f,'N',[m,f*2,f+10]); return { id:`mf_${m}`, tpl:'m_force', topic, sub:'Raskusjõud', type:'calc', q:`Keha mass on ${m} kg. Kui suur raskusjõud talle mõjub? (g = 10 m/s²)`, mc:mc.opts, mcC:mc.idx, a:[`${f} N`,`${f}N`], h:'F = m · g', e:`F = ${m} · 10 = ${f} N.` }; }
+            if (pick==='work') { const f=rand([10,20,30,40,50]), s=rand([2,3,4,5,6]), a=f*s, mc=makeMC(a,'J',[f+s,a/2,a*2]); return { id:`mw_${f}_${s}`, tpl:'m_work', topic, sub:'Töö', type:'calc', q:`Jõud ${f} N liigutab keha ${s} m edasi. Kui suur töö tehti?`, mc:mc.opts, mcC:mc.idx, a:[`${a} J`,`${a}J`], h:'A = F · s', e:`A = ${f} · ${s} = ${a} J.` }; }
+            if (pick==='pressure') { const s=rand([0.5,1,2,4]), p=rand([100,200,300,400]), f=Math.round(p*s), mc=makeMC(p,'Pa',[f,p*2,p/2]); return { id:`mp_${f}_${s}`, tpl:'m_pres', topic, sub:'Rõhk', type:'calc', q:`Jõud ${f} N mõjub pinnale ${String(s).replace('.',',')} m². Kui suur on rõhk?`, mc:mc.opts, mcC:mc.idx, a:[`${p} Pa`,`${p}Pa`], h:'p = F / S', e:`p = ${f} / ${String(s).replace('.',',')} = ${p} Pa.` }; }
+            if (pick==='ep') { const m=rand([2,3,4,5]), h=rand([2,3,4,5]), ep=m*10*h, mc=makeMC(ep,'J',[m*h,ep/2,ep+40]); return { id:`mep_${m}_${h}`, tpl:'m_ep', topic, sub:'Energia', type:'calc', q:`Leia ${m} kg keha potentsiaalne energia ${h} m kõrgusel. (g = 10 m/s²)`, mc:mc.opts, mcC:mc.idx, a:[`${ep} J`,`${ep}J`], h:'Ep = m · g · h', e:`Ep = ${m} · 10 · ${h} = ${ep} J.` }; }
+            if (pick==='ek') { const m=rand([2,4,6,8]), v=rand([2,4,6]), ek=Math.round(0.5*m*v*v), mc=makeMC(ek,'J',[m*v,ek*2,ek/2]); return { id:`mek_${m}_${v}`, tpl:'m_ek', topic, sub:'Energia', type:'calc', q:`Keha massiga ${m} kg liigub kiirusega ${v} m/s. Leia kineetiline energia.`, mc:mc.opts, mcC:mc.idx, a:[`${ek} J`,`${ek}J`], h:'Ek = m · v² / 2', e:`Ek = ${m} · ${v}² / 2 = ${ek} J.` }; }
+            if (pick==='power') { const t=rand([2,4,5,10]), n=rand([50,100,200]), a=n*t, mc=makeMC(n,'W',[a,n/2,n+50]); return { id:`mn_${a}_${t}`, tpl:'m_pow', topic, sub:'Võimsus', type:'calc', q:`Kui ${a} J tööd tehakse ${t} sekundiga, siis kui suur on võimsus?`, mc:mc.opts, mcC:mc.idx, a:[`${n} W`,`${n}W`], h:'N = A / t', e:`N = ${a} / ${t} = ${n} W.` }; }
+            if (pick==='density') { const v=rand([2,3,4,5]), rho=rand([1000,2000,2500]), m=v*rho, mc=makeMC(rho,'kg/m³',[m, rho/2, rho+500]); return { id:`md_${m}_${v}`, tpl:'m_dens', topic, sub:'Tihedus', type:'calc', q:`Keha mass on ${m} kg ja ruumala ${v} m³. Leia aine tihedus.`, mc:mc.opts, mcC:mc.idx, a:[`${rho} kg/m³`,`${rho} kg/m3`], h:'ρ = m / V', e:`ρ = ${m} / ${v} = ${rho} kg/m³.` }; }
+            if (pick==='multi_fw') { const m=rand([2,4,5,8]), h=rand([3,4,5]), a=m*10*h, mc=makeMC(a,'J',[m*h, a/2, a+20]); return { id:`mfw_${m}_${h}`, tpl:'m_mfw', topic, sub:'Mitmeastmeline töö', type:'calc', q:`Tõstad ${m} kg kasti ${h} m kõrgusele. Leia esmalt raskusjõud (g=10) ja seejärel tehtud töö.`, mc:mc.opts, mcC:mc.idx, a:[`${a} J`,`${a}J`], h:'F = m·g, siis A = F·h', e:`F = ${m*10} N, A = ${m*10}·${h} = ${a} J.` }; }
+            const f=rand([20,40,60]), s=rand([5,10]), t=rand([2,4,5]), n=Math.round((f*s)/t), mc=makeMC(n,'W',[f*s, n*2, n+10]);
+            return { id:`mpw_${f}_${s}_${t}`, tpl:'m_mpw', topic, sub:'Mitmeastmeline võimsus', type:'calc', q:`Jõud ${f} N veab kelku ${s} m edasi ajaga ${t} s. Leia töö ja seejärel võimsus.`, mc:mc.opts, mcC:mc.idx, a:[`${n} W`,`${n}W`], h:'A = F·s, siis N = A/t', e:`A = ${f*s} J, N = ${f*s}/${t} = ${n} W.` };
+        }
+        if (topic === 'elekter') {
+            const pick = rand(['ohmI','ohmU','power','series','multi_serI','multi_uiP']);
+            if (pick==='ohmI') { const r=rand([2,4,5,10]), i=rand([1,2,3,4,5]), u=r*i, mc=makeMC(i,'A',[u,r,i+2]); return { id:`ei_${u}_${r}`, tpl:'e_ohmi', topic, sub:'Ohmi seadus', type:'calc', q:`Pinge on ${u} V ja takistus ${r} Ω. Leia voolutugevus.`, mc:mc.opts, mcC:mc.idx, a:[`${i} A`,`${i}A`], h:'I = U / R', e:`I = ${u} / ${r} = ${i} A.` }; }
+            if (pick==='ohmU') { const r=rand([3,5,6,8,10]), i=rand([2,3,4,5]), u=r*i, mc=makeMC(u,'V',[r+i,u/2,u+10]); return { id:`eu_${r}_${i}`, tpl:'e_ohmu', topic, sub:'Ohmi seadus', type:'calc', q:`Voolutugevus on ${i} A ja takistus ${r} Ω. Leia pinge.`, mc:mc.opts, mcC:mc.idx, a:[`${u} V`,`${u}V`], h:'U = I · R', e:`U = ${i} · ${r} = ${u} V.` }; }
+            if (pick==='power') { const u=rand([6,12,24,230]), i=rand([1,2,3,4]), p=u*i, mc=makeMC(p,'W',[u+i,p*2,p/2]); return { id:`ep_${u}_${i}`, tpl:'e_pow', topic, sub:'Võimsus', type:'calc', q:`Pinge on ${u} V ja voolutugevus ${i} A. Leia elektrivõimsus.`, mc:mc.opts, mcC:mc.idx, a:[`${p} W`,`${p}W`], h:'P = U · I', e:`P = ${u} · ${i} = ${p} W.` }; }
+            if (pick==='series') { const r1=rand([2,4,5,6,8]), r2=rand([3,4,6,10]), rs=r1+r2, mc=makeMC(rs,'Ω',[Math.abs(r1-r2)+1,r1*r2,rs+4]); return { id:`es_${r1}_${r2}`, tpl:'e_ser', topic, sub:'Jadaühendus', type:'calc', q:`Kaks takistit (${r1} Ω ja ${r2} Ω) on jadaühenduses. Leia kogutakistus.`, mc:mc.opts, mcC:mc.idx, a:[`${rs} Ω`,`${rs} oomi`], h:'R = R₁ + R₂', e:`R = ${r1} + ${r2} = ${rs} Ω.` }; }
+            if (pick==='multi_serI') { const r1=rand([2,3,4]), r2=rand([2,3,6]), rs=r1+r2, i=rand([2,3,4]), u=rs*i, mc=makeMC(i,'A',[rs, u, i+3]); return { id:`ems_${r1}_${r2}_${u}`, tpl:'e_msi', topic, sub:'Mitmeastmeline vooluring', type:'calc', q:`Takistid ${r1} Ω ja ${r2} Ω on jadaühenduses ${u} V allikaga. Leia kogutakistus ja seejärel voolutugevus.`, mc:mc.opts, mcC:mc.idx, a:[`${i} A`,`${i}A`], h:'R = R₁+R₂, siis I = U/R', e:`R = ${rs} Ω, I = ${u}/${rs} = ${i} A.` }; }
+            const r=rand([4,5,10]), i=rand([2,3,4]), u=r*i, p=u*i, mc=makeMC(p,'W',[u, i*2, p/2]);
+            return { id:`emu_${u}_${r}`, tpl:'e_muip', topic, sub:'Mitmeastmeline võimsus', type:'calc', q:`Tarbija takistus on ${r} Ω ja pinge ${u} V. Leia voolutugevus ja seejärel elektrivõimsus.`, mc:mc.opts, mcC:mc.idx, a:[`${p} W`,`${p}W`], h:'I = U/R, siis P = U·I', e:`I = ${i} A, P = ${u}·${i} = ${p} W.` };
+        }
+        if (topic === 'soojus') {
+            const pick = rand(['water','melt','multi_wm']);
+            if (pick==='water') { const m=rand([1,2,3]), dt=rand([5,10,20]), qk=Number((m*4.2*dt).toFixed(1)), mc=makeMC(String(qk).replace('.',','),'kJ',[String(Math.round(qk/2)),String(Math.round(qk*2)),String(Math.round(qk+10))]); return { id:`sw_${m}_${dt}`, tpl:'s_water', topic, sub:'Soojushulk', type:'calc', q:`Mitu kJ soojust kulub ${m} kg vee soojendamiseks ${dt} °C võrra? (c = 4,2 kJ/(kg·°C))`, mc:mc.opts, mcC:mc.idx, a:[`${qk} kJ`,`${String(qk).replace('.',',')} kJ`], h:'Q = c · m · Δt', e:`Q = 4,2 · ${m} · ${dt} = ${String(qk).replace('.',',')} kJ.` }; }
+            if (pick==='melt') { const m=rand([1,2,3]), qk=m*334, mc=makeMC(qk,'kJ',[167,qk+334,qk*2]); return { id:`sm_${m}`, tpl:'s_melt', topic, sub:'Sulamissoojus', type:'calc', q:`Mitu kJ soojust kulub ${m} kg jää sulatamiseks 0 °C juures? (λ = 334 kJ/kg)`, mc:mc.opts, mcC:mc.idx, a:[`${qk} kJ`,`${qk}kJ`], h:'Q = λ · m', e:`Q = 334 · ${m} = ${qk} kJ.` }; }
+            const m=rand([1,2]), qTot=m*(334+42), mc=makeMC(qTot,'kJ',[m*334, m*42, qTot+100]);
+            return { id:`smw_${m}`, tpl:'s_mw', topic, sub:'Mitmeastmeline soojus', type:'calc', q:`Sulata ${m} kg 0 °C jääd (λ=334 kJ/kg) ja soojenda tekkinud vesi 10 °C-ni (c=4,2 kJ/(kg·°C)). Leia kogusoojushulk.`, mc:mc.opts, mcC:mc.idx, a:[`${qTot} kJ`,`${qTot}kJ`], h:'Q = λ·m + c·m·Δt', e:`${m*334} + ${m*42} = ${qTot} kJ.` };
+        }
+        if (topic === 'optika') {
+            const pick = rand(['refl','lens']);
+            if (pick==='refl') { const a=rand([20,30,40,45,50,60,70]), mc=makeMC(a,'°',[90-a,a*2,Math.max(5,a-10)]); return { id:`or_${a}`, tpl:'o_refl', topic, sub:'Peegeldumine', type:'calc', q:`Valguskiire langemisnurk tasapeeglile on ${a}°. Kui suur on peegeldumisnurk?`, mc:mc.opts, mcC:mc.idx, a:[`${a}°`,`${a} kraadi`], h:'Langemisnurk = peegeldumisnurk.', e:`Peegeldumisnurk on samuti ${a}°.` }; }
+            const f=rand([0.2,0.25,0.5,1,2]), d=Math.round((1/f)*10)/10, mc=makeMC(String(d).replace('.',','),'dpt',[String(d*2),String(f).replace('.',','),String(d+2)]);
+            return { id:`ol_${f}`, tpl:'o_lens_d', topic, sub:'Läätsed', type:'calc', q:`Kumerläätse fookuskaugus on ${String(f).replace('.',',')} m. Leia optiline tugevus.`, mc:mc.opts, mcC:mc.idx, a:[`${d} dpt`,`${String(d).replace('.',',')} dpt`], h:'D = 1 / f', e:`D = 1 / ${String(f).replace('.',',')} = ${String(d).replace('.',',')} dpt.` };
+        }
+        if (topic === 'magnetism') {
+            const n1=rand([50,100,200]), mult=rand([2,3,4,5]), n2=n1*mult, u1=rand([10,20,50]), u2=u1*mult, mc=makeMC(u2,'V',[u1,Math.round(u1/mult),u2+u1]);
+            return { id:`gt_${n1}_${mult}_${u1}`, tpl:'g_trafo', topic, sub:'Transformaator', type:'calc', q:`Trafo primaarmähises on ${n1} ja sekundaarmähises ${n2} keerdu. Sisendpinge on ${u1} V. Leia väljundpinge.`, mc:mc.opts, mcC:mc.idx, a:[`${u2} V`,`${u2}V`], h:'U₂ = U₁ · (N₂ / N₁)', e:`${u1} · (${n2}/${n1}) = ${u2} V.` };
+        }
+        const pick = rand(['neut','half']);
+        if (pick==='neut') { const z=rand([6,7,8,11,12,17,26]), n=z+rand([0,1,2,4]), a=z+n, mc=makeMC(n,'neutronit',[z,a,n+2]); return { id:`tn_${z}_${a}`, tpl:'t_neut', topic, sub:'Isotoobid', type:'calc', q:`Aatomi tuumas on ${z} prootonit ja massiarv on ${a}. Mitu neutronit on tuumas?`, mc:mc.opts, mcC:mc.idx, a:[`${n}`,`${n} neutronit`], h:'N = A − Z', e:`${a} − ${z} = ${n} neutronit.` }; }
+        const half=rand([2,5,10]), steps=rand([2,3]), m0=rand([40,80,100,160]), mEnd=m0/Math.pow(2,steps), t=half*steps;
+        const mc=makeMC(mEnd,'g',[m0/2,m0/4,Math.max(5,mEnd-5)].filter(x=>x!==mEnd));
+        return { id:`th_${m0}_${half}_${steps}`, tpl:'t_half', topic, sub:'Poolestusaeg', type:'calc', q:`Aine poolestusaeg on ${half} min. Kui algul on ${m0} g, palju jääb alles ${t} minuti pärast?`, mc:mc.opts, mcC:mc.idx, a:[`${mEnd} g`,`${mEnd}g`], h:`${t} min = ${steps} poolestusaega.`, e:`Jääb alles ${mEnd} g.` };
+    }
+
+    /* =====================================================================
+       FISHER-YATES SHUFFLE BAG + STRICT 25% / 50% / 25% SPLIT
+    ===================================================================== */
+    function shuffleArray(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    function pickQ(topic) {
+        const r = Math.random();
+        if (r < 0.25) return generateConversionQ(topic);
+        if (r < 0.50) {
+            if (!run.qBag) run.qBag = {};
+            if (!run.qBag[topic] || run.qBag[topic].length === 0) {
+                run.qBag[topic] = shuffleArray(STATIC_Q.filter(q => q.topic === topic).map(q => q.id));
+            }
+            const nextId = run.qBag[topic].pop();
+            const found = STATIC_Q.find(q => q.id === nextId);
+            if (found) return found;
+        }
+        return generateCalcQ(topic);
+    }
+
+    /* =====================================================================
+       60 BOSS SCENARIOS (10 PER TOPIC!)
+    ===================================================================== */
+    const BOSS_STORY_TEMPLATES = {
+        mehaanika: [
+            { id:'bm1', title:'Raudpalgi tõstmine', desc:'Tööline tõstab rasket raudpalki. Arvuta jõud, töö ja võimsus.' },
+            { id:'bm2', title:'Vanglavärava rõhk', desc:'Ramm surub väravale. Kontrolli raskusjõudu, rõhku ja tehtud tööd.' },
+            { id:'bm3', title:'Metsa veepump', desc:'Vesi tõstetakse torni. Arvuta potentsiaalne energia, töö ja võimsus.' },
+            { id:'bm4', title:'Katapuldi lask', desc:'Kivi lendab kõrgele! Leia kineetiline ja potentsiaalne energia.' },
+            { id:'bm5', title:'Kaubarongi pidurdus', desc:'Vaguni mass ja kiirus nõuavad arvutamist.' },
+            { id:'bm6', title:'Silla kandevõime', desc:'Raske vanker ületab vana puusilla. Arvuta rõhk ja jõud.' },
+            { id:'bm7', title:'Kraana tõsteköis', desc:'Tõstetakse kiviblokki kindla võimsusega.' },
+            { id:'bm8', title:'Hüdroelektrijaam', desc:'Vee langemine paneb turbiini pöörlema.' },
+            { id:'bm9', title:'Kelgumäe rekord', desc:'Kelgu kineetiline ja potentsiaalne energia nõlval.' },
+            { id:'bm10', title:'Kivimurru blokid', desc:'Tiheduse ja massi kaudu jõu leidmine.' }
+        ],
+        elekter: [
+            { id:'be1', title:'Tesla mähise laadimine', desc:'Labori seade tarbib voolu. Arvuta voolutugevus, pinge ja võimsus.' },
+            { id:'be2', title:'Vangla prožektorid', desc:'Kaks lampi on jadaühenduses. Leia kogutakistus ja voolutugevus.' },
+            { id:'be3', title:'Labori toiteplokk', desc:'Pinge ja takistid vajavad ümberarvutamist.' },
+            { id:'be4', title:'Generaatori koormus', desc:'Kontrolli ahela takistust, voolutugevust ja elektrivõimsust.' },
+            { id:'be5', title:'Kõrgepinge sild', desc:'Pinge ja võimsuse seosed kõrgepingeliinis.' },
+            { id:'be6', title:'Vangla häirekell', desc:'Mõõda ahela pinget ja leia vajalik takistus.' },
+            { id:'be7', title:'Reaktori varuaku', desc:'Kontrolli vooluallika koormust.' },
+            { id:'be8', title:'Elektrilise luku avamine', desc:'Turvavärava lukk nõuab täpset voolutugevust.' },
+            { id:'be9', title:'Kütteelement laboris', desc:'Arvuta võimsus ja eralduv energia.' },
+            { id:'be10', title:'Kaitsme test', desc:'Leia ahela maksimaalne voolutugevus.' }
+        ],
+        soojus: [
+            { id:'bs1', title:'Aurumasina katel', desc:'Kuumuta vesi keemiseni. Arvuta soojushulk.' },
+            { id:'bs2', title:'Jääsulatus laborites', desc:'Sulata jää ja soojenda vett edasi!' },
+            { id:'bs3', title:'Reaktori jahutussüsteem', desc:'Vesi peab soojust neelama.' },
+            { id:'bs4', title:'Soo saunaahi', desc:'Arvuta kütmiseks vajalik soojushulk.' },
+            { id:'bs5', title:'Krüokambri rike', desc:'Jää ja vee faasimuutuste kontroll.' },
+            { id:'bs6', title:'Metallivalu ahi', desc:'Kõrge temperatuuriga soojusülekanne.' },
+            { id:'bs7', title:'Termose katse', desc:'Kui palju energiat on vaja vee soojendamiseks?' },
+            { id:'bs8', title:'Talvine veetoru', desc:'Sulata jäätunud veetoru üles.' },
+            { id:'bs9', title:'Keedukatel metsas', desc:'Mitu džauli kulub tee keetmiseks?' },
+            { id:'bs10', title:'Jahutustorni test', desc:'Kontrolli vee temperatuuri tõusu.' }
+        ],
+        optika: [
+            { id:'bo1', title:'Laseri sihtimine', desc:'Kiir peegeldub peeglilt ja läbib läätse.' },
+            { id:'bo2', title:'Teleskoobi häälestus', desc:'Arvuta läätse optiline tugevus.' },
+            { id:'bo3', title:'Prisma värav', desc:'Valguse peegeldumine ja kumerläätse tugevus.' },
+            { id:'bo4', title:'Vangla periskoop', desc:'Suuna kiir läbi peeglite ja läätsede.' },
+            { id:'bo5', title:'Labori mikroskoop', desc:'Täpne optika nõuab fookuskauguse teadmist.' },
+            { id:'bo6', title:'Majaka peegel', desc:'Leia õige peegeldumisnurk.' },
+            { id:'bo7', title:'Päikeseprillide test', desc:'Läätsede optiline tugevus.' },
+            { id:'bo8', title:'Laser-turvasüsteem', desc:'Kiir peab tabama vastuvõtjat peeglite kaudu.' },
+            { id:'bo9', title:'Luubi katse', desc:'Fookuskaugus ja dioptriad.' },
+            { id:'bo10', title:'Vikerkaare värav', desc:'Valguse peegeldumine ja murdumine.' }
+        ],
+        magnetism: [
+            { id:'bg1', title:'Magnet-kraana', desc:'Kraana tõstab vanarauda. Arvuta trafo pinge.' },
+            { id:'bg2', title:'Trafo alajaam', desc:'Väljundpinge peab sobima laborile!' },
+            { id:'bg3', title:'Elektromagneti test', desc:'Arvuta trafo mähiste pinged.' },
+            { id:'bg4', title:'Raudtee signaal', desc:'Pinge tõus läbi transformaatori.' },
+            { id:'bg5', title:'Kiirendi magnet', desc:'Väljatugevuse ja pinge seosed.' },
+            { id:'bg6', title:'Tuulegeneraator', desc:'Mähised ja väljundpinge.' },
+            { id:'bg7', title:'Vangla magnetlukk', desc:'Arvuta vajalik trafo pinge.' },
+            { id:'bg8', title:'Alajaama remont', desc:'Kontrolli keerdude suhet.' },
+            { id:'bg9', title:'Induktsioonahi', desc:'Primaar- ja sekundaarmähise seosed.' },
+            { id:'bg10', title:'Elektrikilbi test', desc:'Pinge alandamine trafoga.' }
+        ],
+        tuuma: [
+            { id:'bt1', title:'Isotoop-andur', desc:'Tuum laguneb! Leia neutronite arv ja poolestusaeg.' },
+            { id:'bt2', title:'Reaktori kütusevarras', desc:'Arvuta järelejäänud mass ja osakeste arv.' },
+            { id:'bt3', title:'Kiirguskilbi kontroll', desc:'Aeg ja lagunemine reaktoris.' },
+            { id:'bt4', title:'Poolestusaja labor', desc:'Uraani proovi mass kahaneb kiiresti.' },
+            { id:'bt5', title:'Tuumareaktsiooni algus', desc:'Loenda osakesed tuumas.' },
+            { id:'bt6', title:'Jäätmehoidla kontroll', desc:'Mitu grammi isotoopi jääb alles?' },
+            { id:'bt7', title:'Süsinik-14 dateerimine', desc:'Poolestusaja ülesanne.' },
+            { id:'bt8', title:'Reaktori tuuma mass', desc:'Neutronite arvu leidmine massiarvu abil.' },
+            { id:'bt9', title:'Meditsiiniline isotoop', desc:'Lagunemise kiirus ajas.' },
+            { id:'bt10', title:'Tuumaallveelaeva kütus', desc:'Isotoopide omaduste arvutamine.' }
+        ]
+    };
+
+    function createBossBattleScenario(floor) {
+        if (!run.usedBossIds) run.usedBossIds = [];
+        let pool = [];
+        run.selectedTopics.forEach(t => {
+            if (BOSS_STORY_TEMPLATES[t]) BOSS_STORY_TEMPLATES[t].forEach(s => pool.push({ ...s, topic: t }));
+        });
+        let avail = pool.filter(s => !run.usedBossIds.includes(s.id));
+        if (avail.length === 0) avail = pool;
+        const sc = rand(avail);
+        run.usedBossIds.push(sc.id);
+
+        const stageCount = floor === 5 ? 5 : 3;
+        const stages = [];
+        for (let i = 0; i < stageCount; i++) {
+            const topic = run.selectedTopics.includes(sc.topic) ? sc.topic : run.selectedTopics[i % run.selectedTopics.length];
+            const q = generateCalcQ(topic);
+            stages.push({ ...q, q: `${i+1}. etapp: ${q.q}`, summary: `${q.sub}: ${q.a[0]}` });
+        }
+        return { title: `${BOSS_NAMES[floor]} — ${sc.title}`, desc: sc.desc, stages };
+    }
+
+    /* =====================================================================
+       15 HEALER FORMULAS
+    ===================================================================== */
+    const HEALER_FORMULAS = [
+        { q: 'U = ? (Ohmi seadus)', o: ['I · R', 'I / R', 'P · I', 'R / I'], c: 0 },
+        { q: 'F = ? (raskusjõud)', o: ['m / g', 'm · g', 'ρ · g', 'p · S'], c: 1 },
+        { q: 'Ek = ? (kineetiline energia)', o: ['m · g · h', 'm · v² / 2', 'F · s', 'U · I'], c: 1 },
+        { q: 'Ep = ? (potentsiaalne energia)', o: ['m · g · h', 'm · v² / 2', 'ρ · g · h', 'Q / t'], c: 0 },
+        { q: 'Q = ? (soojushulk)', o: ['c · m · Δt', 'λ / m', 'P · t', 'm · g'], c: 0 },
+        { q: 'D = ? (optiline tugevus)', o: ['1 / f', 'f · 2', 's / t', 'U / I'], c: 0 },
+        { q: 'P = ? (elektrivõimsus)', o: ['U · I', 'U / I', 'R · I', 'A · t'], c: 0 },
+        { q: 'p = ? (rõhk)', o: ['F / S', 'F · S', 'm · g', 'A / t'], c: 0 },
+        { q: 'ρ = ? (tihedus)', o: ['m / V', 'm · V', 'F / S', 's / t'], c: 0 },
+        { q: 'v = ? (kiirus)', o: ['s · t', 's / t', 't / s', 'F · s'], c: 1 },
+        { q: 'A = ? (mehaaniline töö)', o: ['F · s', 'F / s', 'm · g', 'P / t'], c: 0 },
+        { q: 'N = ? (võimsus)', o: ['A · t', 'A / t', 'F · s', 'U · I'], c: 1 },
+        { q: 'Q = ? (sulamissoojus)', o: ['λ · m', 'c · m', 'λ / m', 'm · g'], c: 0 },
+        { q: 'R = ? (jadaühendus)', o: ['R₁ + R₂', 'R₁ · R₂', 'R₁ / R₂', 'U · I'], c: 0 },
+        { q: 'p = ? (vedeliku rõhk)', o: ['ρ · g · h', 'm · g', 'F · S', 'V / t'], c: 0 }
+    ];
+
+    /* =====================================================================
+       STATE & HELPERS
+    ===================================================================== */
+    let run = null;
+    let setupState = { step: 1, mode: 'practice', classId: 'warrior', difficulty: 'easy', topics: [...TOPIC_KEYS] };
+    let lbActiveDiff = 'easy';
+    let battle = null;
+
+    const getActiveRun = () => { try { return JSON.parse(localStorage.getItem(LS_RUN) || 'null'); } catch (e) { return null; } };
+    const saveActiveRun = () => { if (run) try { localStorage.setItem(LS_RUN, JSON.stringify(run)); } catch (e) {} };
+    const clearActiveRun = () => { try { localStorage.removeItem(LS_RUN); } catch (e) {} };
+    const normStr = s => String(s || '').toLowerCase().replace(/,/g, '.').replace(/−/g, '-').replace(/\s+/g, '').trim();
+    const checkAnswerText = (u, acc) => { const n = normStr(u); return !!n && acc.some(a => normStr(a) === n); };
+    const getHintLimit = diff => DIFFS[diff]?.hintsPerFloor ?? Infinity;
+
+    function getEnemyNextDmg(tKey) {
+        let baseDmg = 36 + (run.floor - 1) * (run.mode === 'hardcore' ? 9 : 6);
+        if (battle && battle.isBoss) baseDmg += 6;
+        let dmg = Math.round(baseDmg * MODES[run.mode].dmgMult);
+        if (run.relics.includes('faraday_kilp') && !run.shieldUsed) return 0;
+        if (tKey === 'optika' && run.relics.includes('prisma_amulett')) dmg = Math.round(dmg * 0.6);
+        if (tKey === 'tuuma' && run.relics.includes('pliikilp')) dmg = Math.round(dmg * 0.65);
+        return dmg;
+    }
+
+    function applyFloorTheme(floor) {
+        document.body.className = `floor-${floor} flex flex-col min-h-screen`;
+        const sc = document.getElementById('battle-scenery');
+        if (sc) sc.innerHTML = getArenaScenerySvg(floor);
+    }
+    function showScreen(id) {
+        ['screen-start', 'screen-setup', 'screen-game'].forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
+    }
+    function refreshStartScreen() {
+        applyFloorTheme(1);
+        document.getElementById('btn-start-continue').disabled = !getActiveRun();
+        document.getElementById('start-hero-w').innerHTML = getHeroSvg('warrior', 1);
+        document.getElementById('start-hero-m').innerHTML = getHeroSvg('mage', 1);
+        document.getElementById('start-hero-r').innerHTML = getHeroSvg('rogue', 1);
+    }
+
+    function renderSetup() {
+        const s1 = document.getElementById('setup-step-1'), s2 = document.getElementById('setup-step-2');
+        const ind = document.getElementById('setup-step-indicator'), ttl = document.getElementById('setup-step-title');
+        if (setupState.step === 1) { s1.classList.remove('hidden'); s2.classList.add('hidden'); ind.textContent='SAMM 1 / 2'; ttl.textContent='KANGELASE LOOMINE'; }
+        else { s1.classList.add('hidden'); s2.classList.remove('hidden'); ind.textContent='SAMM 2 / 2'; ttl.textContent='SEADED JA RASKUSTASE'; }
+
+        const cBox = document.getElementById('class-cards'); cBox.innerHTML = '';
+        Object.values(CLASSES).forEach(c => {
+            const sel = setupState.classId === c.id;
+            const b = document.createElement('button'); b.type = 'button';
+            b.className = `px-btn p-3.5 text-left flex flex-col gap-2 ${sel ? 'bg-amber-900/70 border-amber-400' : 'bg-slate-800'}`;
+            b.innerHTML = `<div class="flex items-center gap-3"><div class="w-20 h-20 shrink-0 bg-slate-950 border-2 border-slate-600 p-0.5">${getHeroSvg(c.id, 1)}</div><div><div class="text-xs text-amber-300">${c.name}</div><div class="font-sans text-xs text-slate-200 mt-1">HP: ${c.hp} | DMG: ${c.dmg}</div></div></div><p class="font-sans text-xs text-slate-200 leading-snug">${c.desc}</p>`;
+            b.onclick = () => { Sound.click(); setupState.classId = c.id; renderSetup(); };
+            cBox.appendChild(b);
+        });
+
+        const mBox = document.getElementById('mode-cards'); mBox.innerHTML = '';
+        Object.values(MODES).forEach(m => {
+            const sel = setupState.mode === m.id;
+            const b = document.createElement('button'); b.type = 'button';
+            b.className = `px-btn p-3 text-left ${sel ? (m.id==='hardcore'?'bg-rose-800 text-white':'bg-emerald-800 text-white') : 'bg-slate-800 text-slate-200'}`;
+            b.innerHTML = `<div class="text-xs">${m.name}</div><div class="font-sans text-xs opacity-90 mt-0.5 leading-snug">${m.desc}</div>`;
+            b.onclick = () => { Sound.click(); setupState.mode = m.id; renderSetup(); };
+            mBox.appendChild(b);
+        });
+
+        const tBox = document.getElementById('topic-checkboxes'); tBox.innerHTML = '';
+        TOPIC_KEYS.forEach(k => {
+            const t = TOPICS[k], chk = setupState.topics.includes(k);
+            const lbl = document.createElement('label');
+            lbl.className = `px-btn flex items-center gap-2 p-2.5 text-xs ${chk ? 'bg-amber-700 text-white' : 'bg-slate-800 text-slate-400'}`;
+            lbl.innerHTML = `<input type="checkbox" class="accent-amber-400 w-4 h-4" ${chk?'checked':''}><span>${t.icon} ${t.name}</span>`;
+            lbl.querySelector('input').onchange = e => {
+                Sound.click();
+                if (e.target.checked) { if (!setupState.topics.includes(k)) setupState.topics.push(k); }
+                else setupState.topics = setupState.topics.filter(x => x !== k);
+                renderSetup();
+            };
+            tBox.appendChild(lbl);
+        });
+        const cls = CLASSES[setupState.classId], warn = document.getElementById('class-topic-warning');
+        if (setupState.topics.length > 0 && !cls.strong.some(t => setupState.topics.includes(t))) {
+            warn.innerHTML = `⚠️ Sinu valitud valdkondades ei ole kangelase <b>${cls.name}</b> boonusteemasid (<i>${cls.strong.map(t=>TOPICS[t].name).join(' ja ')}</i>).`;
+            warn.classList.remove('hidden');
+        } else warn.classList.add('hidden');
+
+        const dBox = document.getElementById('difficulty-cards'); dBox.innerHTML = '';
+        Object.values(DIFFS).forEach(d => {
+            const sel = setupState.difficulty === d.id;
+            const b = document.createElement('button'); b.type = 'button';
+            b.className = `px-btn p-3 text-left ${sel ? 'bg-amber-600 text-slate-950' : 'bg-slate-800 text-slate-200'}`;
+            b.innerHTML = `<div class="text-xs">${d.name}</div><p class="font-sans text-xs opacity-90 mt-0.5">${d.desc}</p>`;
+            b.onclick = () => { Sound.click(); setupState.difficulty = d.id; renderSetup(); };
+            dBox.appendChild(b);
+        });
+    }
+
+    function generateFloorMap(floorNum, topics) {
+        const counts = [3, 3, 3, 3, 1], h = 580, topPad = 56, botPad = 56, usable = h - topPad - botPad;
+        const rows = []; let restP = 0, treasP = 0;
+        for (let r = 0; r < counts.length; r++) {
+            const cnt = counts[r], y = h - botPad - (r / (counts.length - 1)) * usable, row = [];
+            for (let i = 0; i < cnt; i++) {
+                const xPct = cnt === 1 ? 50 : 20 + (i / (cnt - 1)) * 60;
+                const topic = rand(topics); let type = 'enemy';
+                if (r === 4) type = 'boss';
+                else if (r > 0) {
+                    const roll = Math.random();
+                    if (r >= 2 && restP < 1 && roll < 0.18) { type = 'rest'; restP++; }
+                    else if (r >= 1 && treasP < 1 && roll < 0.34) { type = 'treasure'; treasP++; }
+                    else if (r >= 2 && roll < 0.54) type = 'elite';
+                }
+                row.push({ id:`f${floorNum}_r${r}_n${i}`, row:r, idx:i, xPct, y, type, topic, next:[] });
+            }
+            rows.push(row);
+        }
+        for (let r = 0; r < rows.length - 1; r++) {
+            const cur = rows[r], nxt = rows[r+1];
+            if (nxt.length === 1) { cur.forEach(n => n.next.push(nxt[0].id)); continue; }
+            cur.forEach((n, i) => {
+                n.next.push(nxt[i].id);
+                if (i === 0) n.next.push(nxt[1].id);
+                else if (i === cur.length - 1) n.next.push(nxt[i - 1].id);
+                else { n.next.push(nxt[0].id); if (Math.random() < 0.75) n.next.push(nxt[2].id); }
+            });
+            nxt.forEach(t => { if (!cur.some(p => p.next.includes(t.id))) cur[t.idx].next.push(t.id); });
+        }
+        return rows;
+    }
+
+    const getNode = id => { for (const r of run.map) { const f = r.find(n=>n.id===id); if (f) return f; } return null; };
+    const getAvailIds = () => !run.currentNodeId ? run.map[0].map(n=>n.id) : (getNode(run.currentNodeId)?.next || []);
+
+    function updateHintButton() {
+        const btn = document.getElementById('btn-hint');
+        if (!btn || !run) return;
+        const lim = getHintLimit(run.difficulty), isHC = run.mode === 'hardcore', used = run.hintsUsedFloor || 0;
+        const rem = lim === Infinity ? Infinity : Math.max(0, lim - used);
+        btn.textContent = `💡 Vihje (${lim === Infinity ? '∞' : `${rem}/${lim}`})${isHC ? ' (-15 HP)' : ''}`;
+        btn.disabled = (battle && battle.hintShown) || (rem <= 0);
+    }
+
+    function updateHUD() {
+        applyFloorTheme(run.floor);
+        const cls = CLASSES[run.classId];
+        document.getElementById('hud-hero-mini').innerHTML = getHeroSvg(run.classId, run.level);
+        document.getElementById('hud-name').textContent = run.nickname;
+        document.getElementById('hud-class-name').textContent = cls.name;
+        const mb = document.getElementById('hud-mode-badge');
+        mb.textContent = run.mode === 'hardcore' ? 'HC' : 'HARJUTUS';
+        mb.className = `text-[9px] px-ui px-1.5 py-0.5 border border-slate-950 ${run.mode==='hardcore'?'bg-rose-700 text-white':'bg-emerald-700 text-white'}`;
+        document.getElementById('hud-lvl').textContent = run.level;
+        document.getElementById('hud-dmg').textContent = run.dmg;
+        document.getElementById('hud-hp-text').textContent = `${run.hp}/${run.maxHp}`;
+        document.getElementById('hud-hp-bar').style.width = `${Math.max(0,(run.hp/run.maxHp)*100)}%`;
+        const need = getNextXp(run.level);
+        document.getElementById('hud-xp-text').textContent = `${run.xp}/${need}`;
+        document.getElementById('hud-xp-bar').style.width = `${Math.min(100,(run.xp/need)*100)}%`;
+        document.getElementById('hud-floor').textContent = run.floor;
+        document.getElementById('map-floor-title').textContent = `Korrus ${run.floor} — ${FLOOR_NAMES[run.floor]}`;
+        document.getElementById('map-diff-label').textContent = DIFFS[run.difficulty].name;
+        const lim = getHintLimit(run.difficulty);
+        document.getElementById('map-hints-label').textContent = (lim === Infinity ? '∞' : `${Math.max(0, lim - (run.hintsUsedFloor || 0))}/${lim}`) + (run.mode === 'hardcore' ? ' (-15 HP)' : '');
+        document.getElementById('hud-right-cnt').textContent = run.rightCount;
+        document.getElementById('hud-wrong-cnt').textContent = run.wrongCount;
+        const rBox = document.getElementById('hud-relics'); rBox.innerHTML = '';
+        run.relics.forEach(rid => {
+            const rel = RELICS.find(x=>x.id===rid); if (!rel) return;
+            const s = document.createElement('span');
+            s.className = 'w-8 h-8 bg-slate-950 border-2 border-amber-400 flex items-center justify-center text-base cursor-help';
+            s.title = `${rel.name}: ${rel.desc}`; s.textContent = rel.icon; rBox.appendChild(s);
+        });
+        let pk = '';
+        if (run.classId==='warrior') pk = `+${run.warriorHeal} HP/võit. 1,5× kahju: Mehaanika & Soojus.`;
+        if (run.classId==='mage') pk = `+${run.mageXpPct}% XP. 1,5× kahju: Elekter & Magnetism.`;
+        if (run.classId==='rogue') pk = `${run.rogueCrit}% Crit (Bossi etapi vahelejätmine). 1,5× kahju: Optika & Tuumafüüsika.`;
+        document.getElementById('sidebar-class-perk').textContent = pk;
+        const st = document.getElementById('sidebar-topics'); st.innerHTML = '';
+        run.selectedTopics.forEach(k => st.innerHTML += `<span class="px-1.5 py-0.5 bg-slate-950 border border-slate-600 text-amber-200 text-sm">${TOPICS[k].icon} ${TOPICS[k].name}</span>`);
+        updateHintButton();
+    }
+
+    function renderMap() {
+        const inner = document.getElementById('map-inner'), svg = document.getElementById('map-lines'), nodes = document.getElementById('map-nodes');
+        svg.innerHTML = ''; nodes.innerHTML = '';
+        const w = inner.clientWidth || 500, h = 580; svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        const avail = getAvailIds();
+        const lCol = run.floor === 5 ? '#64748b' : '#94a3b8';
+        run.map.forEach(row => row.forEach(n => {
+            const x1 = (n.xPct/100)*w, y1 = n.y;
+            n.next.forEach(tid => {
+                const t = getNode(tid); if (!t) return;
+                const l = document.createElementNS('http://www.w3.org/2000/svg','line');
+                l.setAttribute('x1',x1); l.setAttribute('y1',y1); l.setAttribute('x2',(t.xPct/100)*w); l.setAttribute('y2',t.y);
+                l.setAttribute('stroke', lCol); l.setAttribute('stroke-width','2.5'); l.setAttribute('stroke-dasharray','6 6'); l.setAttribute('opacity','0.28');
+                svg.appendChild(l);
+            });
+        }));
+        run.map.forEach(row => row.forEach(n => {
+            const isAv = avail.includes(n.id), isVis = run.visited.includes(n.id);
+            const b = document.createElement('button');
+            let icon = TOPICS[n.topic].icon, label = TOPICS[n.topic].name, cls = 'w-12 h-12 sm:w-14 sm:h-14 text-2xl bg-slate-800 border-slate-950';
+            if (n.type==='boss') { icon='👹'; label=BOSS_NAMES[run.floor]; cls='w-16 h-16 sm:w-20 sm:h-20 text-3xl bg-rose-900 border-amber-400'; }
+            else if (n.type==='elite') { icon='💀'; label='Eliit'; cls='w-12 h-12 sm:w-14 sm:h-14 text-2xl bg-rose-950 border-rose-500'; }
+            else if (n.type==='rest') { icon='⛺'; label='Ravitseja'; cls='w-12 h-12 sm:w-14 sm:h-14 text-2xl bg-emerald-900 border-emerald-400'; }
+            else if (n.type==='treasure') { icon='💎'; label='Aare'; cls='w-12 h-12 sm:w-14 sm:h-14 text-2xl bg-amber-800 border-amber-400'; }
+            b.className = `map-node absolute z-20 -translate-x-1/2 -translate-y-1/2 border-4 flex items-center justify-center ${cls} ${isVis?'visited':(isAv?'available':'locked')}`;
+            b.style.left = `${n.xPct}%`; b.style.top = `${n.y}px`;
+            b.innerHTML = `<span>${icon}</span><span class="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap px-ui text-[9px] px-1.5 py-0.5 bg-slate-950 text-amber-200 border border-slate-600 z-30">${label}</span>`;
+            if (isAv) b.onclick = () => {
+                Sound.click(); run.currentNodeId = n.id; if (!run.visited.includes(n.id)) run.visited.push(n.id);
+                saveActiveRun(); renderMap();
+                if (n.type==='rest') openRest(); else if (n.type==='treasure') openTreasure(); else startBattle(n);
+            };
+            nodes.appendChild(b);
+        }));
+    }
+
+    function startBattle(node) {
+        if (node.type === 'boss') {
+            const sc = createBossBattleScenario(run.floor);
+            battle = { node, isBoss:true, isElite:false, enemyName:BOSS_NAMES[run.floor], enemySvg:getBossSvg(run.floor), scenario:sc, stageIdx:0, foundData:[], enemyHp:100, enemyMaxHp:100, answered:false, selectedIdx:null, hintShown:false };
+        } else {
+            const hcScale = run.mode === 'hardcore' ? (1 + (run.floor - 1) * 0.32) : (1 + (run.floor - 1) * 0.20);
+            const maxHp = Math.round((node.type==='elite'?135:85) * hcScale);
+            const mName = rand(FLOOR_MONSTER_NAMES[run.floor] || ['Koletis']);
+            battle = { node, isBoss:false, isElite:node.type==='elite', topic:node.topic, enemyName: node.type==='elite' ? `Eliit ${mName}` : mName, enemySvg:getFloorMonsterSvg(run.floor), enemyHp:maxHp, enemyMaxHp:maxHp, answered:false, selectedIdx:null, hintShown:false };
+        }
+        document.getElementById('battle-scenery').innerHTML = getArenaScenerySvg(run.floor);
+        document.getElementById('modal-battle').classList.remove('hidden');
+        renderBattleTurn();
+    }
+
+    function renderBattleTurn() {
+        battle.answered = false; battle.selectedIdx = null; battle.hintShown = false;
+        const cls = CLASSES[run.classId];
+        if (battle.isBoss) {
+            const st = battle.scenario.stages[battle.stageIdx];
+            battle.topic = st.topic; battle.currentQ = st;
+            document.getElementById('boss-scenario-box').classList.remove('hidden');
+            document.getElementById('boss-scenario-title').textContent = battle.scenario.title;
+            document.getElementById('boss-scenario-desc').textContent = battle.scenario.desc;
+            const pips = document.getElementById('boss-stage-pips'); pips.innerHTML = '';
+            battle.scenario.stages.forEach((_, i) => pips.innerHTML += `<span class="w-3.5 h-3.5 border-2 border-slate-950 ${i<battle.stageIdx?'bg-emerald-500':(i===battle.stageIdx?'bg-amber-400':'bg-slate-600')}"></span>`);
+            const fd = document.getElementById('boss-found-data'), fl = document.getElementById('boss-found-list');
+            if (battle.foundData.length > 0) {
+                fd.classList.remove('hidden'); fl.innerHTML = '';
+                battle.foundData.forEach(t => fl.innerHTML += `<span class="px-2 py-0.5 bg-emerald-950 border border-emerald-500 text-emerald-200 text-sm">✓ ${t}</span>`);
+            } else fd.classList.add('hidden');
+        } else {
+            document.getElementById('boss-scenario-box').classList.add('hidden');
+            battle.currentQ = pickQ(battle.topic);
+        }
+
+        const q = battle.currentQ, t = TOPICS[battle.topic];
+        const nextDmg = getEnemyNextDmg(battle.topic);
+        const intentEl = document.getElementById('battle-enemy-intent-val');
+        intentEl.textContent = nextDmg === 0 ? 'BLOCK' : `${nextDmg}`;
+
+        document.getElementById('battle-title').textContent = battle.enemyName;
+        document.getElementById('battle-subtitle').textContent = `${t.icon} ${t.name} • ${q.sub}`;
+        document.getElementById('battle-badge').textContent = battle.isBoss ? `Etapp ${battle.stageIdx+1}/${battle.scenario.stages.length}` : `Korrus ${run.floor}: ${FLOOR_NAMES[run.floor]}`;
+        document.getElementById('battle-hero-sprite').innerHTML = getHeroSvg(run.classId, run.level);
+        document.getElementById('battle-hero-name').textContent = run.nickname;
+        document.getElementById('battle-hero-hp').style.width = `${Math.max(0,(run.hp/run.maxHp)*100)}%`;
+        document.getElementById('battle-hero-hp-txt').textContent = `${run.hp}/${run.maxHp}`;
+        document.getElementById('battle-enemy-sprite').innerHTML = battle.enemySvg;
+        document.getElementById('battle-enemy-name').textContent = battle.enemyName;
+        const ePct = Math.max(0, Math.round((battle.enemyHp/battle.enemyMaxHp)*100));
+        document.getElementById('battle-enemy-hp').style.width = `${ePct}%`;
+        document.getElementById('battle-enemy-hp-txt').textContent = battle.isBoss ? `${ePct}% HP` : `${battle.enemyHp}/${battle.enemyMaxHp}`;
+        document.getElementById('battle-bonus-tag').classList.toggle('hidden', !cls.strong.includes(battle.topic));
+        document.getElementById('battle-question').textContent = q.q;
+        document.getElementById('battle-hint').classList.add('hidden');
+        document.getElementById('battle-hint').textContent = `💡 Vihje: ${q.h}`;
+        document.getElementById('battle-feedback').classList.add('hidden');
+        document.getElementById('btn-battle-next').classList.add('hidden');
+        updateHintButton();
+
+        const mcWrap = document.getElementById('battle-mc-wrap'), mc = document.getElementById('battle-mc-area'), tx = document.getElementById('battle-text-area');
+        if (run.difficulty === 'easy') {
+            mcWrap.classList.remove('hidden'); tx.classList.add('hidden'); mc.innerHTML = '';
+            const confirmBtn = document.getElementById('btn-mc-confirm'), hintSpan = document.getElementById('mc-confirm-hint');
+            confirmBtn.disabled = true; hintSpan.textContent = 'Vali variant (2× klikk kinnitamiseks).';
+            q.mc.forEach((opt, i) => {
+                const b = document.createElement('button'); b.type = 'button';
+                b.className = 'px-btn bg-slate-800 text-slate-100 p-3 text-left text-xs sm:text-sm';
+                b.textContent = `${String.fromCharCode(65+i)}) ${opt}`;
+                b.onclick = () => {
+                    if (battle.answered) return;
+                    if (battle.selectedIdx === i) resolveAnswer(i === q.mcC, opt);
+                    else {
+                        Sound.click(); battle.selectedIdx = i;
+                        mc.querySelectorAll('button').forEach(x => x.classList.remove('px-mc-selected'));
+                        b.classList.add('px-mc-selected'); confirmBtn.disabled = false; hintSpan.textContent = 'Kliki uuesti või vajuta „Ründa!“';
+                    }
+                };
+                mc.appendChild(b);
+            });
+            confirmBtn.onclick = () => { if (!battle.answered && battle.selectedIdx !== null) resolveAnswer(battle.selectedIdx === q.mcC, q.mc[battle.selectedIdx]); };
+        } else {
+            mcWrap.classList.add('hidden'); tx.classList.remove('hidden');
+            document.getElementById('calc-toolbar').classList.toggle('hidden', q.type === 'text');
+            const inp = document.getElementById('battle-input');
+            inp.value = ''; inp.disabled = false;
+            inp.placeholder = q.type === 'text' ? 'Kirjuta sõnaline vastus...' : 'Kirjuta arv ja ühik (nt 200 Pa)';
+            document.getElementById('btn-submit-text').disabled = false;
+            setTimeout(() => inp.focus(), 60);
+        }
+    }
+
+    function floatPopup(text, color, leftPct = 55) {
+        const el = document.createElement('div');
+        el.className = 'float-dmg text-xl sm:text-2xl';
+        el.style.color = color; el.style.left = `${leftPct + (Math.random()*6-3)}%`; el.style.top = `${36 + Math.random()*5}%`;
+        el.textContent = text; document.getElementById('popup-layer').appendChild(el);
+        setTimeout(() => el.remove(), 1100);
+    }
+    function triggerAnim(el, cls, ms = 380) {
+        el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+        setTimeout(() => el.classList.remove(cls), ms);
+    }
+
+    function resolveAnswer(correct, rawVal) {
+        if (battle.answered) return; battle.answered = true;
+        document.querySelectorAll('#battle-mc-area button').forEach(b=>b.disabled=true);
+        document.getElementById('btn-mc-confirm').disabled = true;
+        document.getElementById('battle-input').disabled = true;
+        document.getElementById('btn-submit-text').disabled = true;
+        document.getElementById('btn-hint').disabled = true;
+
+        const q = battle.currentQ, tKey = battle.topic, sub = q.sub || TOPICS[tKey].name;
+        if (!run.topicStats[tKey]) run.topicStats[tKey] = { right:0, wrong:0 };
+        if (!run.subStats[sub]) run.subStats[sub] = { right:0, wrong:0, topic:tKey };
+        recordItemAttempt(q.id || `${tKey}_${sub}`, q.q, sub, tKey, correct, rawVal);
+
+        const heroEl = document.getElementById('battle-hero-sprite'), enemyEl = document.getElementById('battle-enemy-sprite'), cardEl = document.getElementById('battle-card');
+        const fb = document.getElementById('battle-feedback'), fbT = document.getElementById('fb-title'), fbE = document.getElementById('fb-exp');
+        const nextBtn = document.getElementById('btn-battle-next');
+        fb.classList.remove('hidden','bg-emerald-950','bg-rose-950','text-emerald-200','text-rose-200');
+        nextBtn.classList.remove('hidden');
+
+        if (correct) {
+            run.rightCount++; run.topicStats[tKey].right++; run.subStats[sub].right++;
+            let dmg = run.dmg;
+            if (run.relics.includes('kvant_kull')) dmg += 6;
+            if (CLASSES[run.classId].strong.includes(tKey)) dmg = Math.round(dmg * 1.5);
+            if (run.relics.includes('sepa_haamer') && (tKey==='mehaanika'||tKey==='soojus')) dmg = Math.round(dmg * 1.15);
+            if (run.relics.includes('hooratas') && tKey==='mehaanika') dmg += 10;
+            if (run.relics.includes('vaskmahis') && (tKey==='elekter'||tKey==='magnetism')) dmg += 8;
+            if (run.relics.includes('kompass') && tKey==='magnetism') dmg += 10;
+
+            const isCrit = run.classId === 'rogue' && Math.random() * 100 < run.rogueCrit;
+            if (isCrit) { dmg *= 2; Sound.crit(); triggerAnim(cardEl, 'anim-shake', 340); } else Sound.hit();
+            triggerAnim(heroEl, 'anim-lunge-right', 380);
+            setTimeout(() => triggerAnim(enemyEl, 'anim-hit-flash', 380), 90);
+
+            let skipMsg = '';
+            if (battle.isBoss) {
+                const total = battle.scenario.stages.length, chunk = 100 / total;
+                battle.foundData.push(`${battle.stageIdx+1}. etapp: ${q.summary || q.a[0]}`);
+                battle.stageIdx++;
+                battle.enemyHp = Math.max(0, battle.enemyHp - chunk);
+                if (isCrit && battle.stageIdx < total) {
+                    const sk = battle.scenario.stages[battle.stageIdx];
+                    battle.foundData.push(`${battle.stageIdx+1}. etapp (VAHELE JÄETUD): ${sk.summary || sk.a[0]}`);
+                    battle.stageIdx++;
+                    battle.enemyHp = Math.max(0, battle.enemyHp - chunk);
+                    skipMsg = ` ⚡ CRIT! Jätsid vahele ${battle.stageIdx}. etapi!`;
+                }
+                floatPopup(isCrit ? 'CRIT!' : `-${Math.round(chunk)}%`, isCrit ? '#facc15' : '#f59e0b', 62);
+            } else {
+                battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
+                floatPopup(isCrit ? `CRIT -${dmg}!` : `-${dmg}`, isCrit ? '#facc15' : '#f59e0b', 62);
+            }
+            if (tKey === 'soojus' && run.relics.includes('termo_ruu')) { run.hp = Math.min(run.maxHp, run.hp + 8); floatPopup('+8 HP', '#4ade80', 36); }
+            if (tKey === 'elekter' && run.relics.includes('aku_pank')) { run.hp = Math.min(run.maxHp, run.hp + 6); floatPopup('+6 HP', '#38bdf8', 36); }
+            if (run.relics.includes('elujogi')) { run.hp = Math.min(run.maxHp, run.hp + 3); }
+
+            const ePct = Math.max(0, Math.round((battle.enemyHp/battle.enemyMaxHp)*100));
+            document.getElementById('battle-enemy-hp').style.width = `${ePct}%`;
+            document.getElementById('battle-enemy-hp-txt').textContent = battle.isBoss ? `${ePct}% HP` : `${battle.enemyHp}/${battle.enemyMaxHp}`;
+            fb.classList.add('bg-emerald-950','text-emerald-200'); fbT.textContent = `✅ Õige vastus!${skipMsg}`; fbE.textContent = q.e;
+
+            const defeated = battle.isBoss ? (battle.stageIdx >= battle.scenario.stages.length) : (battle.enemyHp <= 0);
+            if (defeated) {
+                let xp = battle.isBoss ? 110 : (battle.isElite ? 60 : 40);
+                if (run.classId === 'mage') xp = Math.round(xp * (1 + run.mageXpPct / 100));
+                if (run.relics.includes('tappismoodik')) xp = Math.round(xp * 1.2);
+                run.xp += xp;
+                if (run.classId === 'warrior') run.hp = Math.min(run.maxHp, run.hp + run.warriorHeal);
+                nextBtn.textContent = battle.isBoss ? '👑 Boss alistatud!' : `🏆 Võit! (+${xp} XP)`;
+                nextBtn.onclick = () => {
+                    document.getElementById('modal-battle').classList.add('hidden');
+                    checkLevelUp(() => {
+                        saveActiveRun(); updateHUD();
+                        if (battle.isBoss) { Sound.bossWin(); if (run.floor >= 5) finishRun(true); else { document.getElementById('fc-num').textContent = run.floor; document.getElementById('modal-floor-clear').classList.remove('hidden'); } }
+                        else if (battle.isElite) openTreasure();
+                    });
+                };
+            } else {
+                nextBtn.textContent = battle.isBoss ? 'Järgmine etapp →' : 'Jätka rünnakut →';
+                nextBtn.onclick = () => { saveActiveRun(); updateHUD(); renderBattleTurn(); };
+            }
+        } else {
+            Sound.wrong();
+            run.wrongCount++; run.topicStats[tKey].wrong++; run.subStats[sub].wrong++;
+            let dmg = getEnemyNextDmg(tKey);
+            let shield = '';
+            if (run.relics.includes('faraday_kilp') && !run.shieldUsed) { run.shieldUsed = true; shield = ' (Faraday Kilp!)'; }
+            else if (tKey === 'optika' && run.relics.includes('prisma_amulett')) shield = ' (Prisma Amulett)';
+            else if (tKey === 'tuuma' && run.relics.includes('pliikilp')) shield = ' (Pliikilp)';
+            run.hp = Math.max(0, run.hp - dmg);
+
+            triggerAnim(enemyEl, 'anim-lunge-left', 380);
+            setTimeout(() => triggerAnim(heroEl, 'anim-hit-flash', 380), 90);
+            triggerAnim(cardEl, 'anim-shake', 340);
+            floatPopup(dmg > 0 ? `-${dmg} HP` : 'BLOCK!', dmg > 0 ? '#fb7185' : '#38bdf8', 36);
+            document.getElementById('battle-hero-hp').style.width = `${Math.max(0,(run.hp/run.maxHp)*100)}%`;
+            document.getElementById('battle-hero-hp-txt').textContent = `${run.hp}/${run.maxHp}`;
+
+            fb.classList.add('bg-rose-950','text-rose-200');
+            if (battle.isBoss) {
+                fbT.textContent = `💥 Vale vastus! -${dmg} HP${shield}`;
+                fbE.textContent = `Valem / vihje: ${q.h} — Uus sama tüüpi ülesanne ootab!`;
+                const freshQ = generateCalcQ(tKey);
+                battle.scenario.stages[battle.stageIdx] = { ...freshQ, q: `${battle.stageIdx+1}. etapp (uued andmed): ${freshQ.q}`, summary: `${freshQ.sub}: ${freshQ.a[0]}` };
+            } else {
+                fbT.textContent = `💥 Vale vastus! -${dmg} HP${shield}`;
+                fbE.textContent = `Õige vastus: ${q.a[0]} — ${q.e}`;
+            }
+
+            if (run.hp <= 0) {
+                nextBtn.textContent = 'Vaata kokkuvõtet';
+                nextBtn.onclick = () => { document.getElementById('modal-battle').classList.add('hidden'); finishRun(false); };
+            } else {
+                nextBtn.textContent = 'Proovi edasi →';
+                nextBtn.onclick = () => { saveActiveRun(); updateHUD(); renderBattleTurn(); };
+            }
+        }
+        saveActiveRun(); updateHUD();
+    }
+
+    function checkLevelUp(cb) {
+        const need = getNextXp(run.level);
+        if (run.xp >= need && run.level < 7) {
+            const oldL = run.level; run.xp -= need; run.level++;
+            run.maxHp += 10; run.hp = Math.min(run.maxHp, run.hp + 10); run.dmg += 8;
+            Sound.lvlup();
+            const cls = CLASSES[run.classId];
+            document.getElementById('lu-old-lvl').textContent = oldL;
+            document.getElementById('lu-new-lvl').textContent = run.level;
+            document.getElementById('lu-old-label').textContent = `VANA (LVL ${oldL})`;
+            document.getElementById('lu-new-label').textContent = `UUS (LVL ${run.level})`;
+            document.getElementById('lu-old-sprite').innerHTML = getHeroSvg(run.classId, oldL);
+            document.getElementById('lu-new-sprite').innerHTML = getHeroSvg(run.classId, run.level);
+            document.getElementById('lu-perk-title').textContent = cls.perkTitle;
+            document.getElementById('lu-perk-desc').textContent = cls.perkDesc;
+            document.getElementById('modal-levelup').classList.remove('hidden');
+            const done = () => { document.getElementById('modal-levelup').classList.add('hidden'); saveActiveRun(); updateHUD(); cb(); };
+            document.getElementById('lu-hp').onclick = () => { Sound.heal(); run.maxHp += 20; run.hp += 20; done(); };
+            document.getElementById('lu-dmg').onclick = () => { Sound.hit(); run.dmg += 10; done(); };
+            document.getElementById('lu-perk').onclick = () => {
+                Sound.lvlup();
+                if (run.classId==='warrior') run.warriorHeal += 4;
+                if (run.classId==='mage') run.mageXpPct += 10;
+                if (run.classId==='rogue') run.rogueCrit += 5;
+                done();
+            };
+        } else cb();
+    }
+
+    function openTreasure() {
+        Sound.lvlup();
+        const avail = RELICS.filter(r => !run.relics.includes(r.id) && (!r.topics || r.topics.some(t => run.selectedTopics.includes(t)))).sort(() => Math.random() - 0.5);
+        const box = document.getElementById('tr-choices'); box.innerHTML = '';
+        const picks = avail.slice(0, 3);
+        if (!picks.length) {
+            box.innerHTML = `<button id="btn-tr-pot" class="px-btn bg-emerald-800 text-white p-4 col-span-3 text-center"><div class="text-3xl">🧪</div><div class="mt-1">Elujook (+30 HP)</div></button>`;
+            document.getElementById('btn-tr-pot').onclick = () => { run.hp = Math.min(run.maxHp, run.hp + 30); saveActiveRun(); updateHUD(); document.getElementById('modal-treasure').classList.add('hidden'); };
+        } else {
+            picks.forEach(rel => {
+                const b = document.createElement('button');
+                b.className = 'px-btn bg-slate-800 hover:bg-amber-900/60 text-white p-4 flex flex-col items-center text-center gap-1.5';
+                b.innerHTML = `<span class="text-4xl">${rel.icon}</span><div class="text-xs text-amber-300">${rel.name}</div><p class="font-sans text-xs text-slate-300">${rel.desc}</p>`;
+                b.onclick = () => { Sound.heal(); run.relics.push(rel.id); if (rel.id === 'energia_tuum') { run.maxHp += 15; run.hp += 15; } saveActiveRun(); updateHUD(); document.getElementById('modal-treasure').classList.add('hidden'); };
+                box.appendChild(b);
+            });
+        }
+        document.getElementById('modal-treasure').classList.remove('hidden');
+    }
+
+    function openRest() {
+        const isHC = run.mode === 'hardcore', safeAmt = isHC ? Math.min(25, Math.round(run.maxHp * 0.25)) : 35, perQ = isHC ? 8 : 20;
+        document.getElementById('rest-subtitle').textContent = isHC ? 'Hardcore: ravitseja taastab piiratult.' : 'Taasta jõudu enne järgmisi lahinguid.';
+        document.getElementById('rest-safe-title').textContent = `🔥 Puhka (+${safeAmt} HP)`;
+        document.getElementById('rest-safe-desc').textContent = 'Kindel taastumine ilma riskita.';
+        document.getElementById('rest-quiz-desc').textContent = `3 erinevat valemit: iga õige = +${perQ} HP.`;
+        document.getElementById('modal-rest').classList.remove('hidden');
+        document.getElementById('rest-choices').classList.remove('hidden');
+        document.getElementById('rest-quiz-area').classList.add('hidden');
+        document.getElementById('btn-rest-safe').onclick = () => { Sound.heal(); run.hp = Math.min(run.maxHp, run.hp + safeAmt); saveActiveRun(); updateHUD(); document.getElementById('modal-rest').classList.add('hidden'); };
+        document.getElementById('btn-rest-quiz').onclick = () => {
+            Sound.click(); document.getElementById('rest-choices').classList.add('hidden');
+            document.getElementById('rest-quiz-area').classList.remove('hidden'); document.getElementById('btn-rest-done').classList.add('hidden');
+            const pool = shuffleArray(HEALER_FORMULAS).slice(0, 3);
+            let step = 0, healed = 0;
+            function nextF() {
+                if (step >= 3) { document.getElementById('rest-opts').innerHTML = ''; document.getElementById('rest-q').textContent = `Valmis! Taastasid +${healed} HP.`; document.getElementById('btn-rest-done').classList.remove('hidden'); return; }
+                const f = pool[step];
+                document.getElementById('rest-step').textContent = `Valem ${step+1}/3`;
+                document.getElementById('rest-healed').textContent = `Taastatud: +${healed} HP`;
+                document.getElementById('rest-q').textContent = f.q; document.getElementById('rest-fb').classList.add('hidden');
+                const box = document.getElementById('rest-opts'); box.innerHTML = '';
+                f.o.forEach((opt, i) => {
+                    const b = document.createElement('button'); b.className = 'px-btn bg-slate-800 text-white p-2.5 text-sm'; b.textContent = opt;
+                    b.onclick = () => {
+                        box.querySelectorAll('button').forEach(x=>x.disabled=true);
+                        const fb = document.getElementById('rest-fb'); fb.classList.remove('hidden');
+                        if (i===f.c) { Sound.heal(); const bfr = run.hp; run.hp = Math.min(run.maxHp, run.hp+perQ); healed += run.hp-bfr; fb.className='text-lg text-emerald-300 text-center'; fb.textContent=`💚 Õige! +${perQ} HP`; }
+                        else { Sound.wrong(); fb.className='text-lg text-rose-300 text-center'; fb.textContent=`❌ Vale! Õige: ${f.o[f.c]}`; }
+                        saveActiveRun(); updateHUD(); step++; setTimeout(nextF, 700);
+                    };
+                    box.appendChild(b);
+                });
+            }
+            nextF();
+        };
+    }
+    document.getElementById('btn-rest-done').onclick = () => document.getElementById('modal-rest').classList.add('hidden');
+
+    function finishRun(wonAll) {
+        const base = run.rightCount * 100 + run.maxFloorReached * 250 + (wonAll ? 500 : 0);
+        const score = Math.round(base * MODES[run.mode].scoreMult);
+        const lastDiff = run.difficulty;
+        saveCompletedRun(run, score, wonAll);
+        document.getElementById('sum-icon').textContent = wonAll ? '🏆' : (run.hp > 0 ? '🏁' : '💀');
+        document.getElementById('sum-title').textContent = wonAll ? 'VÕIT! VALLUTASID FÜÜSIKAT!' : (run.hp > 0 ? 'TEEKOND LÕPETATUD' : 'LANGESID TEEKONNAL');
+        document.getElementById('sum-sub').textContent = `${run.nickname} • ${CLASSES[run.classId].name} • ${MODES[run.mode].name} (${DIFFS[lastDiff].name}) • LVL ${run.level}`;
+        document.getElementById('sum-floor').textContent = `${run.maxFloorReached}/5`;
+        document.getElementById('sum-right').textContent = run.rightCount;
+        document.getElementById('sum-wrong').textContent = run.wrongCount;
+        document.getElementById('sum-score').textContent = score;
+        const rList = document.getElementById('sum-reco-list'); rList.innerHTML = '';
+        const bad = Object.entries(run.subStats).filter(([_,s])=>s.wrong>0).sort((a,b)=>b[1].wrong-a[1].wrong);
+        if (!bad.length) rList.innerHTML = '<p class="text-emerald-300">Ühtegi viga! Täiuslik sooritus!</p>';
+        else bad.forEach(([sub,s]) => rList.innerHTML += `<div>• <b>${TOPICS[s.topic]?.icon||''} ${sub}</b> — õigeid ${s.right}/${s.right+s.wrong}</div>`);
+        lbActiveDiff = lastDiff; clearActiveRun(); run = null;
+        document.getElementById('modal-summary').classList.remove('hidden');
+    }
+
+    function renderLeaderboardTab(diff) {
+        lbActiveDiff = diff;
+        ['easy','medium','hard'].forEach(d => { document.getElementById(`lb-tab-${d}`).className = d === diff ? 'px-btn bg-amber-500 text-slate-950 px-4 py-1.5 text-xs' : 'px-btn bg-slate-600 text-white px-4 py-1.5 text-xs'; });
+        const rows = JSON.parse(localStorage.getItem(LS_LB)||'[]').filter(r => (r.diff || 'easy') === diff).sort((a,b)=>(b.score||0)-(a.score||0));
+        const tbody = document.getElementById('lb-tbody'); tbody.innerHTML = '';
+        if (!rows.length) tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-slate-400">Raskustasemel „${DIFFS[diff].name}“ veel tulemusi pole.</td></tr>`;
+        else rows.slice(0,25).forEach((r,i) => {
+            const med = i===0?'🥇':(i===1?'🥈':(i===2?'🥉':i+1));
+            const hcBadge = r.mode === 'hardcore' ? ` <span class="px-ui text-[9px] bg-rose-700 text-white px-1.5 py-0.5 border border-rose-400 ml-1">[HC]</span>` : '';
+            tbody.innerHTML += `<tr><td class="px-2.5 py-1.5">${med}</td><td class="px-2.5 py-1.5 font-bold">${String(r.nickname||'').replace(/[&<>"']/g,'')}${hcBadge}</td><td class="px-2.5 py-1.5">${r.clsName||r.cls}</td><td class="px-2.5 py-1.5 text-center">${r.floor}/5${r.wonAll?' 👑':''}</td><td class="px-2.5 py-1.5 text-center text-amber-300 font-bold">${r.score||0}</td></tr>`;
+        });
+    }
+
+    function openTeacher() {
+        const list = JSON.parse(localStorage.getItem(LS_STATS)||'[]');
+        document.getElementById('td-total-games').textContent = list.length;
+        document.getElementById('td-avg-floor').textContent = list.length ? (list.reduce((a,b)=>a+(b.floor||1),0)/list.length).toFixed(1) : '0';
+        const cCnt={}, mCnt={}, tAgg={}; TOPIC_KEYS.forEach(k=>tAgg[k]={r:0,w:0});
+        list.forEach(e => {
+            cCnt[e.cls]=(cCnt[e.cls]||0)+1; mCnt[e.mode||'practice']=(mCnt[e.mode||'practice']||0)+1;
+            Object.entries(e.topicStats||{}).forEach(([k,v])=>{ if(!tAgg[k])tAgg[k]={r:0,w:0}; tAgg[k].r+=v.right||0; tAgg[k].w+=v.wrong||0; });
+        });
+        const topC = Object.entries(cCnt).sort((a,b)=>b[1]-a[1])[0], topM = Object.entries(mCnt).sort((a,b)=>b[1]-a[1])[0];
+        document.getElementById('td-pop-class').textContent = topC ? (CLASSES[topC[0]]?.name||topC[0]) : '-';
+        document.getElementById('td-pop-mode').textContent = topM ? (topM[0]==='hardcore'?'Hardcore':'Harjutus') : '-';
+        const bars = document.getElementById('td-topic-bars'); bars.innerHTML = '';
+        TOPIC_KEYS.forEach(k => {
+            const s = tAgg[k], tot = s.r+s.w, pct = tot>0?Math.round((s.w/tot)*100):0;
+            bars.innerHTML += `<div><div class="flex justify-between mb-0.5"><span>${TOPICS[k].icon} ${TOPICS[k].name}</span><span class="${pct>=45?'text-rose-400':'text-slate-300'}">${tot>0?`${pct}% vigu (${s.w}/${tot})`:'Puudub'}</span></div><div class="w-full h-3.5 bg-slate-950 border-2 border-slate-600"><div class="h-full ${pct>=45?'bg-rose-600':'bg-amber-500'}" style="width:${pct}%"></div></div></div>`;
+        });
+        const items = Object.values(JSON.parse(localStorage.getItem(LS_ITEMS)||'{}')).map(it => { const tot = it.right+it.wrong; return { ...it, tot, pct: tot>0?Math.round((it.right/tot)*100):0 }; }).filter(i=>i.tot>0);
+        const card = (it, clr) => {
+            const w = Object.entries(it.wrongs||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([v,c])=>`<span class="inline-block mr-1 px-1.5 py-0.5 bg-rose-950 border border-rose-500 text-rose-200 text-sm">"${v}" (${c}×)</span>`).join('') || '<span class="text-slate-400">Valesid vastuseid pole</span>';
+            return `<details class="px-panel-light p-2.5 cursor-pointer"><summary class="flex justify-between gap-2"><span>${it.q.slice(0,55)}${it.q.length>55?'…':''}</span><span class="${clr} shrink-0">${it.pct}%</span></summary><div class="mt-2 pt-2 border-t border-slate-600 text-slate-200 space-y-1"><div>${it.q}</div><div class="text-sm text-slate-400">Vastuseid: ${it.tot} (✅ ${it.right} / ❌ ${it.wrong})</div><div>Sagedased valed: ${w}</div></div></details>`;
+        };
+        document.getElementById('td-top-hard').innerHTML = [...items].sort((a,b)=>a.pct-b.pct).slice(0,10).map(i=>card(i,'text-rose-400')).join('') || '<p class="text-slate-400">Andmed puuduvad.</p>';
+        document.getElementById('td-top-easy').innerHTML = [...items].sort((a,b)=>b.pct-a.pct).slice(0,10).map(i=>card(i,'text-emerald-400')).join('') || '<p class="text-slate-400">Andmed puuduvad.</p>';
+        document.getElementById('modal-teacher').classList.remove('hidden');
+    }
+
+    function bindEvents() {
+        document.getElementById('btn-start-new').onclick = () => { Sound.click(); setupState.step = 1; renderSetup(); showScreen('screen-setup'); };
+        document.getElementById('btn-start-continue').onclick = () => { Sound.click(); const s = getActiveRun(); if (s) { run = s; showScreen('screen-game'); updateHUD(); renderMap(); } };
+        document.getElementById('btn-setup-back').onclick = () => { Sound.click(); refreshStartScreen(); showScreen('screen-start'); };
+        document.getElementById('btn-setup-next').onclick = () => { Sound.click(); setupState.step = 2; renderSetup(); };
+        document.getElementById('btn-setup-prev').onclick = () => { Sound.click(); setupState.step = 1; renderSetup(); };
+        document.getElementById('btn-topics-all').onclick = () => { Sound.click(); setupState.topics = [...TOPIC_KEYS]; renderSetup(); };
+        document.getElementById('btn-topics-none').onclick = () => { Sound.click(); setupState.topics = []; renderSetup(); };
+
+        document.getElementById('btn-begin-run').onclick = () => {
+            if (!setupState.topics.length) { document.getElementById('topic-error').classList.remove('hidden'); return; }
+            document.getElementById('topic-error').classList.add('hidden'); Sound.lvlup();
+            const cls = CLASSES[setupState.classId];
+            run = {
+                nickname: (document.getElementById('setup-nickname').value||'Katse').trim() || 'Katse',
+                classId: setupState.classId, mode: setupState.mode, difficulty: setupState.difficulty,
+                selectedTopics: [...setupState.topics], floor: 1, maxFloorReached: 1,
+                hp: cls.hp, maxHp: cls.hp, dmg: cls.dmg, level: 1, xp: 0,
+                warriorHeal: 8, mageXpPct: 30, rogueCrit: 25,
+                relics: [], shieldUsed: false, qBag: {}, usedBossIds: [], hintsUsedFloor: 0,
+                rightCount: 0, wrongCount: 0, topicStats: {}, subStats: {},
+                map: generateFloorMap(1, setupState.topics), currentNodeId: null, visited: []
+            };
+            saveActiveRun(); showScreen('screen-game'); updateHUD(); renderMap();
+        };
+
+        document.getElementById('btn-open-rules').onclick = () => { Sound.click(); document.getElementById('modal-rules').classList.remove('hidden'); };
+        document.getElementById('btn-close-rules').onclick = () => document.getElementById('modal-rules').classList.add('hidden');
+        document.getElementById('btn-rules-ok').onclick = () => document.getElementById('modal-rules').classList.add('hidden');
+
+        ['btn-mute-start','btn-mute-game'].forEach(id => {
+            document.getElementById(id).onclick = () => { Sound.muted = !Sound.muted; document.getElementById('btn-mute-start').textContent = Sound.muted ? '🔇 Vaikne' : '🔊 Heli'; document.getElementById('btn-mute-game').textContent = Sound.muted ? '🔇' : '🔊'; };
+        });
+
+        document.getElementById('btn-exit-menu').onclick = () => { Sound.click(); refreshStartScreen(); showScreen('screen-start'); };
+        document.getElementById('btn-open-lb-start').onclick = () => { Sound.click(); renderLeaderboardTab(lbActiveDiff); document.getElementById('modal-lb').classList.remove('hidden'); };
+        document.getElementById('btn-close-lb').onclick = () => document.getElementById('modal-lb').classList.add('hidden');
+        ['easy','medium','hard'].forEach(d => { document.getElementById(`lb-tab-${d}`).onclick = () => { Sound.click(); renderLeaderboardTab(d); }; });
+
+        document.getElementById('btn-open-teacher').onclick = () => { Sound.click(); document.getElementById('teacher-pw-input').value = ''; document.getElementById('teacher-pw-err').classList.add('hidden'); document.getElementById('modal-teacher-auth').classList.remove('hidden'); };
+        document.getElementById('btn-teacher-cancel').onclick = () => document.getElementById('modal-teacher-auth').classList.add('hidden');
+        document.getElementById('btn-teacher-login').onclick = () => {
+            if (document.getElementById('teacher-pw-input').value === 'Felkupelku') { document.getElementById('modal-teacher-auth').classList.add('hidden'); openTeacher(); }
+            else { Sound.wrong(); document.getElementById('teacher-pw-err').classList.remove('hidden'); }
+        };
+        document.getElementById('teacher-pw-input').onkeydown = e => { if (e.key === 'Enter') document.getElementById('btn-teacher-login').click(); };
+        document.getElementById('btn-close-teacher').onclick = () => document.getElementById('modal-teacher').classList.add('hidden');
+        document.getElementById('td-tab-overview').onclick = () => { Sound.click(); document.getElementById('td-panel-overview').classList.remove('hidden'); document.getElementById('td-panel-items').classList.add('hidden'); document.getElementById('td-tab-overview').className='px-btn bg-amber-500 text-slate-950 px-4 py-1.5 text-xs'; document.getElementById('td-tab-items').className='px-btn bg-slate-600 text-white px-4 py-1.5 text-xs'; };
+        document.getElementById('td-tab-items').onclick = () => { Sound.click(); document.getElementById('td-panel-items').classList.remove('hidden'); document.getElementById('td-panel-overview').classList.add('hidden'); document.getElementById('td-tab-items').className='px-btn bg-amber-500 text-slate-950 px-4 py-1.5 text-xs'; document.getElementById('td-tab-overview').className='px-btn bg-slate-600 text-white px-4 py-1.5 text-xs'; };
+
+        document.querySelectorAll('.sym-btn').forEach(b => {
+            b.onclick = () => { const inp = document.getElementById('battle-input'); if (!inp.disabled) { inp.value += b.dataset.sym; inp.focus(); } };
+        });
+
+        document.getElementById('battle-text-form').onsubmit = e => {
+            e.preventDefault(); if (!battle || battle.answered) return;
+            const raw = document.getElementById('battle-input').value.trim(); if (!raw) return;
+            resolveAnswer(checkAnswerText(raw, battle.currentQ.a), raw);
+        };
+
+        document.getElementById('btn-hint').onclick = () => {
+            if (!battle || battle.answered || battle.hintShown) return;
+            const lim = getHintLimit(run.difficulty);
+            if ((run.hintsUsedFloor || 0) >= lim) return;
+            Sound.click(); run.hintsUsedFloor = (run.hintsUsedFloor || 0) + 1; battle.hintShown = true;
+            document.getElementById('battle-hint').classList.remove('hidden');
+            if (run.mode === 'hardcore') {
+                Sound.wrong(); run.hp = Math.max(1, run.hp - 15); floatPopup('-15 HP', '#fb7185', 36);
+                document.getElementById('battle-hero-hp').style.width = `${Math.max(0,(run.hp/run.maxHp)*100)}%`;
+                document.getElementById('battle-hero-hp-txt').textContent = `${run.hp}/${run.maxHp}`;
+            }
+            saveActiveRun(); updateHUD();
+        };
+
+        // FLOOR CLEAR -> CONFIRM FINISH DIALOG
+        document.getElementById('btn-fc-finish').onclick = () => {
+            Sound.click();
+            document.getElementById('modal-confirm-finish').classList.remove('hidden');
+        };
+        document.getElementById('btn-cf-cancel').onclick = () => {
+            Sound.click();
+            document.getElementById('modal-confirm-finish').classList.add('hidden');
+        };
+        document.getElementById('btn-cf-yes').onclick = () => {
+            Sound.click();
+            document.getElementById('modal-confirm-finish').classList.add('hidden');
+            document.getElementById('modal-floor-clear').classList.add('hidden');
+            finishRun(false);
+        };
+
+        document.getElementById('btn-fc-next').onclick = () => {
+            Sound.lvlup(); document.getElementById('modal-floor-clear').classList.add('hidden');
+            run.floor++; run.maxFloorReached = Math.max(run.maxFloorReached, run.floor);
+            run.hintsUsedFloor = 0; run.shieldUsed = false;
+            run.map = generateFloorMap(run.floor, run.selectedTopics); run.currentNodeId = null; run.visited = [];
+            saveActiveRun(); updateHUD(); renderMap();
+        };
+
+        document.getElementById('btn-sum-lb').onclick = () => { document.getElementById('modal-summary').classList.add('hidden'); refreshStartScreen(); showScreen('screen-start'); renderLeaderboardTab(lbActiveDiff); document.getElementById('modal-lb').classList.remove('hidden'); };
+        document.getElementById('btn-sum-menu').onclick = () => { document.getElementById('modal-summary').classList.add('hidden'); refreshStartScreen(); showScreen('screen-start'); };
+        document.getElementById('btn-sum-new').onclick = () => { document.getElementById('modal-summary').classList.add('hidden'); setupState.step = 1; renderSetup(); showScreen('screen-setup'); };
+        window.addEventListener('resize', () => { if (run && !document.getElementById('screen-game').classList.contains('hidden')) renderMap(); });
+    }
+
+    bindEvents();
+    refreshStartScreen();
+    syncFromCloud();
+    </script>
+</body>
+</html>
